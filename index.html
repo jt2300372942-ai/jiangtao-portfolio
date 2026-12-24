@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>江涛 · 作品集 · 3D 知识星海</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2309090B'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23F4F3EF'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="dark" data-mode="3d">
+  <!-- Minimal Architectural Topbar -->
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#hero" id="brand-home" aria-label="回到顶部首页">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">江涛</span>
+    </a>
+
+    <nav class="top-nav" aria-label="主导航">
+      <button class="nav-link" type="button" id="nav-explore" data-nav="explore">星海</button>
+      <a class="nav-link" href="#works" data-nav="works">作品</a>
+      <a class="nav-link nav-about-link" href="#about" data-nav="about">关于</a>
+      <button class="nav-link nav-mode-btn" type="button" id="btn-toggle-mode" aria-pressed="false">切换纸面</button>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <!-- 1. Full-Viewport 3D Darkroom Hero -->
+    <section class="hero" id="hero" aria-label="全屏交互知识星海首页">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="graph-3d" class="graph-3d-layer" aria-label="3D 知识星空画布"></div>
+        <canvas id="graph-canvas"></canvas>
+      </div>
+
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <!-- Bottom-left Swiss Editorial Typography (No Box, No Uppercase Kicker) -->
+      <div class="hero-overlay" id="hero-overlay">
+        <div class="hero-copy">
+          <div class="hero-index">[2025—2026] · 药学硕士 / AI 应用与视觉</div>
+          <h1 class="hero-title">把行业问题，<br />做成能用的系统</h1>
+          <div class="hero-cta-row">
+            <a class="cta-btn cta-primary" href="#works">作品目录 ↓</a>
+            <button class="cta-text-btn" type="button" id="btn-enter-3d">纯享星海</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restore Hero Copy (visible in immersive mode) -->
+      <button class="restore-hero-btn" type="button" id="btn-restore-hero" hidden>↖ 显示标题</button>
+
+      <!-- Pipi Control Panel (anchored cleanly above the bottom index bar) -->
+      <div class="pipi-panel" id="pipi-panel" hidden aria-label="屁屁中心核调节面板">
+        <div class="pipi-panel-head">
+          <span class="pipi-panel-title">屁屁中心核</span>
+          <button class="pipi-panel-close" type="button" id="pipi-panel-close" aria-label="收起面板">✕</button>
+        </div>
+        <div class="pipi-group">
+          <div class="pipi-label">动作姿势</div>
+          <div class="pipi-actions" id="pipi-actions">
+            <button class="pipi-act active" type="button" data-action="e02">E02 开心</button>
+            <button class="pipi-act" type="button" data-action="e15">E15 兔耳收放</button>
+            <button class="pipi-act" type="button" data-action="e06">E06 得意</button>
+            <button class="pipi-act" type="button" data-action="p07">P07 叼鸡腿</button>
+          </div>
+        </div>
+        <div class="pipi-group">
+          <div class="pipi-row"><span>屁屁大小</span><b id="val-pipi-size">1.00</b></div>
+          <input type="range" id="ctrl-pipi-size" min="0.6" max="1.6" step="0.02" value="1.0" />
+        </div>
+        <div class="pipi-group">
+          <div class="pipi-row"><span>发光亮度</span><b id="val-pipi-bright">1.24</b></div>
+          <input type="range" id="ctrl-pipi-bright" min="0.7" max="1.8" step="0.02" value="1.24" />
+        </div>
+        <div class="pipi-group">
+          <div class="pipi-row"><span>脉动速度</span><b id="val-pipi-pulse">1.45</b></div>
+          <input type="range" id="ctrl-pipi-pulse" min="0" max="3.0" step="0.05" value="1.45" />
+        </div>
+        <div class="pipi-group">
+          <div class="pipi-label">光晕颜色</div>
+          <div class="pipi-swatches" id="pipi-swatches">
+            <button class="pipi-swatch active" type="button" data-glow="ice" title="冰蓝" style="--sw:#38bdf8"></button>
+            <button class="pipi-swatch" type="button" data-glow="gold" title="暖金" style="--sw:#fbbf24"></button>
+            <button class="pipi-swatch" type="button" data-glow="teal" title="翠青" style="--sw:#2dd4bf"></button>
+          </div>
+        </div>
+        <div class="pipi-group">
+          <div class="pipi-row">
+            <label for="ctrl-pipi-dance">律动跳舞</label>
+            <input type="checkbox" id="ctrl-pipi-dance" checked />
+          </div>
+          <div class="pipi-row" style="margin-top:4px"><span>律动幅度</span><b id="val-pipi-amp">0.72</b></div>
+          <input type="range" id="ctrl-pipi-amp" min="0" max="1.5" step="0.04" value="0.72" />
+        </div>
+        <button class="pipi-reset-btn" type="button" id="pipi-reset-btn">恢复默认</button>
+      </div>
+
+      <!-- Architectural Bottom Index Bar (1px top line, zero floating pills) -->
+      <nav class="index-bar" id="spatial-dock" aria-label="空间星海快速目录">
+        <div class="index-bar-left" id="dock-modules"></div>
+        <div class="index-bar-right">
+          <span class="index-meta">474 卡脱敏同步</span>
+          <button class="index-util" type="button" id="btn-jolt" title="重新分布星图物理布局">重排</button>
+          <button class="index-util pipi-bar-btn" type="button" id="pipi-toggle-btn" aria-expanded="false" aria-controls="pipi-panel">调屁屁</button>
+        </div>
+      </nav>
+    </section>
+
+    <!-- 2. Selected Works: Asymmetric Real Exhibition + Archival Index Rows -->
+    <section class="works-section" id="works" aria-label="精选作品">
+      <div class="section-shell">
+        <header class="section-head">
+          <h2 class="section-title">精选作品</h2>
+          <p class="section-desc">实料直达，脱敏项仅展示架构与流程</p>
+        </header>
+
+        <!-- Upper Half: 2 Real Works (Asymmetric 5 / 7 Frameless Editorial) -->
+        <div class="feature-grid">
+          <!-- 01 Ceramide NP Poster (5 cols, zero fake browser bar) -->
+          <article class="feature-item feature-01" data-module="m01" tabindex="0" role="button" aria-label="查看 01 神经酰胺 NP 功效展示网页详情">
+            <div class="feature-01-top">
+              <div class="feature-num">01</div>
+              <h3 class="feature-title">神经酰胺 NP<br />功效展示网页</h3>
+              <p class="feature-desc">将神经酰胺 NP 的功效机理与文献信息，转译为面向客户与市场团队可直接打开浏览的交互展示网页。</p>
+            </div>
+            <div class="feature-01-bottom">
+              <div class="feature-domain">ceramide.modistobio.com</div>
+              <div class="feature-actions">
+                <a class="cta-btn cta-primary" href="https://ceramide.modistobio.com/" target="_blank" rel="noopener noreferrer" data-stop-card="true">打开线上站点 ↗</a>
+                <span class="cta-text-btn">详情</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 05 AI Animation / AIGC (7 cols, full-bleed sharp stills) -->
+          <article class="feature-item feature-05" data-module="m05" tabindex="0" role="button" aria-label="进入 05 AI 动画 / AIGC 放映抽屉">
+            <div class="feature-05-media">
+              <img class="feature-cover" src="assets/works/work-01.webp" alt="冰封档案馆开场剧照" loading="lazy" />
+            </div>
+            <div class="feature-thumb-strip" aria-hidden="true">
+              <img src="assets/works/work-02.webp" alt="" loading="lazy" />
+              <img src="assets/works/work-04.webp" alt="" loading="lazy" />
+              <img src="assets/works/work-03-f195.webp" alt="" loading="lazy" />
+            </div>
+            <div class="feature-05-caption">
+              <span class="feature-05-line"><strong>05</strong>　AI 动画 / AIGC　—　4 组实料短片与关键帧</span>
+              <span class="cta-text-btn">观看放映 →</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Lower Half: 4 Archival Index Rows (1px hairlines, zero cards/pills) -->
+        <div class="archival-list" role="list" aria-label="脱敏与待补作品索引">
+          <div class="archival-row" data-module="m02" tabindex="0" role="button" aria-label="查看 02 久谦资料工作台详情">
+            <span class="arch-idx">[02]</span>
+            <h3 class="arch-title">久谦资料工作台</h3>
+            <p class="arch-desc">供应商资料清洗 · INCI 检索 · 取件（自述约 12 家 / 1 万+ 文件）</p>
+            <span class="arch-status">脱敏示意 · 待补图 ↗</span>
+          </div>
+
+          <div class="archival-row" data-module="m03" tabindex="0" role="button" aria-label="查看 03 自媒体工作台详情">
+            <span class="arch-idx">[03]</span>
+            <h3 class="arch-title">自媒体工作台</h3>
+            <p class="arch-desc">素材归档 · 脚本分镜 · 多平台发布流</p>
+            <span class="arch-status">脱敏示意 · 待补图 ↗</span>
+          </div>
+
+          <div class="archival-row" data-module="m04" tabindex="0" role="button" aria-label="查看 04 知识体系基建详情">
+            <span class="arch-idx">[04]</span>
+            <h3 class="arch-title">知识体系基建</h3>
+            <p class="arch-desc">Obsidian 内部成果 × 外部卡片 × 公司资料库双轨（已同步 474 匿名结构）</p>
+            <span class="arch-status">架构示意 ↗</span>
+          </div>
+
+          <div class="archival-row" data-module="m06" tabindex="0" role="button" aria-label="查看 06 常规剪辑流详情">
+            <span class="arch-idx">[06]</span>
+            <h3 class="arch-title">常规剪辑流</h3>
+            <p class="arch-desc">节奏与视听成片管线（To B 视频号自述一年涨粉 70%）</p>
+            <span class="arch-status">待挑样片 ↗</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. About (1px top hairline, 3-column frameless typography) -->
+    <section class="about-section" id="about" aria-label="关于江涛">
+      <div class="section-shell">
+        <div class="about-cols">
+          <div class="about-col">
+            <div class="about-label">江涛</div>
+            <p class="about-lead">AI 应用与数智化 / 产品经理</p>
+            <p class="about-text">产品开发与企划 / 原料技术市场与支持。<br />药学与生命科学硕士背景，现从事化妆品原料市场与产品相关工作。</p>
+          </div>
+          <div class="about-col">
+            <div class="about-label">核心能力</div>
+            <ul class="about-list">
+              <li>业务系统与 AI 提效：将分散在文件夹与群聊里的重复动作做成可直接上手的工具。</li>
+              <li>知识体系与科学转译：连接文献机制、原料知识库与面向市场的交互网页表达。</li>
+              <li>AI 视觉与内容表达：结合 AI 动画、3D 角色试验与常规剪辑流输出动态内容。</li>
+            </ul>
+          </div>
+          <div class="about-col">
+            <div class="about-label">边界与联系</div>
+            <p class="about-text">本作品集仅展示脱敏架构与已核实实料，不露客户信息、报价、内部路径或私密/公司原文。Obsidian 仅同步 474 张匿名结构。</p>
+            <p class="about-contact">联系入口：待定</p>
+          </div>
+        </div>
+
+        <footer class="site-footer">
+          <span class="footer-copy">© 江涛 · 2025—2026</span>
+          <a class="cta-text-btn" href="#hero" id="btn-back-top">↑ 回到星海</a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Drawer (Fixed Right Overlay) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <div hidden aria-hidden="true">
+    <span id="hud-nodes"></span>
+    <span id="hud-edges"></span>
+    <span id="hud-zoom"></span>
+    <span id="hud-focus"></span>
+    <span id="hud-constellation-note"></span>
+  </div>
+  <aside class="drawer" id="detail-drawer" aria-label="板块详情" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-header-meta">
+        <span class="drawer-kicker" id="drawer-kicker"></span>
+        <span class="drawer-badge" id="drawer-badge"></span>
+      </div>
+      <button class="drawer-close" type="button" id="drawer-close" aria-label="关闭详情">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/pp/CopyShader.js"></script>
+  <script src="vendor/pp/LuminosityHighPassShader.js"></script>
+  <script src="vendor/pp/EffectComposer.js"></script>
+  <script src="vendor/pp/RenderPass.js"></script>
+  <script src="vendor/pp/ShaderPass.js"></script>
+  <script src="vendor/pp/UnrealBloomPass.js"></script>
+  <script src="vendor/3d-force-graph.min.js"></script>
+  <script src="data.js"></script>
+  <script src="constellation.js"></script>
+  <script src="graph.js"></script>
+  <script src="graph3d.js"></script>
+  <script src="hooks.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (() => {
+      const btn = document.getElementById('pipi-toggle-btn');
+      const panel = document.getElementById('pipi-panel');
+      const closeBtn = document.getElementById('pipi-panel-close');
+      const resetBtn = document.getElementById('pipi-reset-btn');
+      const sizeEl = document.getElementById('ctrl-pipi-size');
+      const brightEl = document.getElementById('ctrl-pipi-bright');
+      const pulseEl = document.getElementById('ctrl-pipi-pulse');
+      const danceEl = document.getElementById('ctrl-pipi-dance');
+      const ampEl = document.getElementById('ctrl-pipi-amp');
+
+      function syncUI(cfg) {
+        if (!cfg) return;
+        window.PORTFOLIO_HOOKS?.emit('pipi:change', { config: { ...cfg } });
+        sizeEl.value = cfg.size;
+        document.getElementById('val-pipi-size').textContent = Number(cfg.size).toFixed(2);
+        brightEl.value = cfg.brightness;
+        document.getElementById('val-pipi-bright').textContent = Number(cfg.brightness).toFixed(2);
+        pulseEl.value = cfg.pulseSpeed;
+        document.getElementById('val-pipi-pulse').textContent = Number(cfg.pulseSpeed).toFixed(2);
+        danceEl.checked = !!cfg.danceEnabled;
+        ampEl.value = cfg.danceAmount;
+        document.getElementById('val-pipi-amp').textContent = Number(cfg.danceAmount).toFixed(2);
+        document.querySelectorAll('#pipi-actions .pipi-act').forEach(b => {
+          b.classList.toggle('active', b.dataset.action === cfg.action);
+        });
+        document.querySelectorAll('#pipi-swatches .pipi-swatch').forEach(b => {
+          b.classList.toggle('active', b.dataset.glow === cfg.glowColor);
+        });
+      }
+
+      function togglePanel(forceOpen) {
+        const next = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
+        panel.hidden = !next;
+        btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        if (next && window.GRAPH_3D) syncUI(window.GRAPH_3D.getPipiConfig());
+      }
+
+      btn?.addEventListener('click', () => togglePanel());
+      closeBtn?.addEventListener('click', () => togglePanel(false));
+
+      document.querySelectorAll('#pipi-actions .pipi-act').forEach(b => {
+        b.addEventListener('click', () => {
+          if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ action: b.dataset.action }));
+        });
+      });
+      document.querySelectorAll('#pipi-swatches .pipi-swatch').forEach(b => {
+        b.addEventListener('click', () => {
+          if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ glowColor: b.dataset.glow }));
+        });
+      });
+      sizeEl?.addEventListener('input', () => {
+        if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ size: parseFloat(sizeEl.value) }));
+      });
+      brightEl?.addEventListener('input', () => {
+        if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ brightness: parseFloat(brightEl.value) }));
+      });
+      pulseEl?.addEventListener('input', () => {
+        if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ pulseSpeed: parseFloat(pulseEl.value) }));
+      });
+      danceEl?.addEventListener('change', () => {
+        if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ danceEnabled: danceEl.checked }));
+      });
+      ampEl?.addEventListener('input', () => {
+        if (window.GRAPH_3D) syncUI(window.GRAPH_3D.setPipiConfig({ danceAmount: parseFloat(ampEl.value) }));
+      });
+      resetBtn?.addEventListener('click', () => {
+        if (window.GRAPH_3D) syncUI(window.GRAPH_3D.resetPipiConfig());
+      });
+    })();
+  </script>
+</body>
+</html>
