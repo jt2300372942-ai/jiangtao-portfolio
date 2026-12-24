@@ -235,6 +235,16 @@
     return activeFilter === 'all' || n.tier === 0 || n.domain === activeFilter;
   }
 
+  let frame = 0, visible = false;
+  function syncLoop() {
+    const active = visible && !document.hidden && document.body.dataset.mode === '2d';
+    if (active && !frame) frame = requestAnimationFrame(draw);
+    if (!active && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+
   function draw() {
     time += reducedMotion ? 0 : 0.016;
     stepPhysics();
@@ -390,7 +400,7 @@
     });
 
     ctx.restore();
-    requestAnimationFrame(draw);
+    frame = requestAnimationFrame(draw);
   }
 
   function pick(e) {
@@ -551,7 +561,12 @@
       seedPositions(1);
       updateHud();
       window.addEventListener('resize', resize);
-      requestAnimationFrame(draw);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio > 0;
+        syncLoop();
+      }, { threshold: [0, .001] }).observe(wrap);
+      document.addEventListener('visibilitychange', syncLoop);
+      new MutationObserver(syncLoop).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
     },
   };
 })();

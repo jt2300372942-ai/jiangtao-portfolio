@@ -6,10 +6,10 @@
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const PIPI_ACTIONS = [
-    { id: 'e02', label: 'E02 开心', file: 'assets/pipi-sprites/e02.webp', frames: 18, fps: 12 },
-    { id: 'e15', label: 'E15 兔耳收放', file: 'assets/pipi-sprites/e15.webp', frames: 18, fps: 12 },
-    { id: 'e06', label: 'E06 得意', file: 'assets/pipi-sprites/e06.webp', frames: 18, fps: 11 },
-    { id: 'p07', label: 'P07 叼鸡腿', file: 'assets/pipi-sprites/p07.webp', frames: 18, fps: 11 },
+    { id: 'e02', label: 'E02 开心' },
+    { id: 'e15', label: 'E15 兔耳收放' },
+    { id: 'e06', label: 'E06 得意' },
+    { id: 'p07', label: 'P07 叼鸡腿' },
   ];
   const PIPI_GLOW_PRESETS = {
     ice:  { label: '冰蓝', hex: '#38bdf8', inner: 'rgba(125,211,252,0.88)', mid: 'rgba(56,189,248,0.34)', ring1: '#38bdf8', ring2: '#2dd4bf' },
@@ -58,9 +58,7 @@
   let pipiPulseMat = null;
   let pipiRingMats = [];
   let pipiLabelSprite = null;
-  let pipiTexCache = {};
-  let pipiActiveAction = PIPI_ACTIONS[0];
-  let pipiStartTime = performance.now();
+  let portrait, elapsed = 0;
   let pipiState = { ...PIPI_DEFAULT_CONFIG };
   const DEFAULT_CAM = { x: 375, y: 175, z: 535 };
   const DEFAULT_ORBIT_R = Math.hypot(DEFAULT_CAM.x, DEFAULT_CAM.z);
@@ -163,6 +161,7 @@
   }
 
   function isWebGLAvailable() {
+    if (initialized) return true;
     try {
       const c = document.createElement('canvas');
       return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
@@ -348,13 +347,23 @@
       fog: false,
     });
     const sprite = new window.THREE.Sprite(mat);
-    const scale = 0.118;
+    const scale = 0.155;
     sprite.scale.set(canvas.width * scale, canvas.height * scale, 1);
     return sprite;
   }
 
   function buildNodeObject(node) {
     const THREE = window.THREE;
+    if (node.isBg) {
+      // Only a cheap picking proxy, no draw or individual geometry.
+      const proxy = new THREE.Object3D();
+      proxy.raycast = (caster, hits) => {
+        if (caster.ray.distanceSqToPoint(proxy.position) <= node.radius * node.radius) {
+          hits.push({ object: proxy, point: proxy.position, distance: caster.ray.origin.distanceTo(proxy.position) });
+        }
+      };
+      return proxy;
+    }
     const group = new THREE.Group();
     const col = node.tier === 0 ? COLORS.me : (COLORS[node.domain] || COLORS.core);
 
@@ -392,12 +401,11 @@
       pipiPulseGlow.renderOrder = 998;
       floatGroup.add(pipiPulseGlow);
 
-      // Animated transparent sprite sheet for Pipi (luminous, crisp, never blown out)
-      pipiActiveAction = PIPI_ACTIONS.find(a => a.id === pipiState.action) || PIPI_ACTIONS[0];
-      const pipiTex = loadPipiActionTexture(pipiActiveAction);
+      portrait = window.createPipiPortrait(document.getElementById('hero'), reducedMotion);
+      const pipiTex = portrait.texture;
       pipiMat = new THREE.SpriteMaterial({
         map: pipiTex,
-        color: new THREE.Color(pipiState.brightness, pipiState.brightness, pipiState.brightness),
+        color: new THREE.Color().setScalar(pipiState.brightness * .54),
         transparent: true,
         depthWrite: false,
         depthTest: false,
@@ -405,7 +413,7 @@
         toneMapped: false,
       });
       pipiSprite = new THREE.Sprite(pipiMat);
-      pipiSprite.scale.set(26 * pipiState.size, 26 * pipiState.size, 1);
+      pipiSprite.scale.set(54 * pipiState.size, 54 * pipiState.size, 1);
       pipiSprite.renderOrder = 999;
       floatGroup.add(pipiSprite);
 
@@ -440,29 +448,21 @@
       rings.add(r0, r1, r2);
       group.add(rings);
       orbitalRings = rings;
+      rings.scale.setScalar(1.65);
 
       // Compact label tucked close under the bottom ring
       pipiLabelSprite = createTextSprite('江涛 · PIPI', '#f1f5f9', 24, preset.ring1);
       pipiLabelSprite.userData.isLabel = true;
-      pipiLabelSprite.position.set(0, -23.5, 0);
+      pipiLabelSprite.scale.multiplyScalar(1.3);
+      pipiLabelSprite.position.set(0, -34, 0);
       pipiLabelSprite.renderOrder = 1000;
       group.add(pipiLabelSprite);
 
       return group;
     }
 
-    const bgWeight = typeof node.weight === 'number' ? node.weight : 1.0;
-    const radius = node.tier === 1 ? 6.2
-      : node.tier === 2 ? 7.6
-      : node.tier === 3 ? 2.8
-      : Math.max(0.85, Math.min(1.9, 0.85 + ((bgWeight - 0.8) / 1.4) * 1.05));
-
-    // True 3D lit crystal/glass spheres for tier 1/2, glossy lit spheres for tier 3/4
-    const baseOpacity = node.isBg ? (node.recent7d ? 0.92 : 0.68) : 1;
-    const tintColor = node.isBg && node.recent7d
-      ? new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.22)
-      : new THREE.Color(col);
-
+    const radius = node.tier === 1 ? 6.2 : node.tier === 2 ? 7.6 : 2.8;
+    const tintColor = new THREE.Color(col);
     let coreMat;
     if (node.tier <= 2) {
       coreMat = new THREE.MeshStandardMaterial({
@@ -476,18 +476,11 @@
       coreMat = new THREE.MeshPhongMaterial({
         color: tintColor,
         emissive: tintColor,
-        emissiveIntensity: node.isBg ? (node.recent7d ? 0.34 : 0.20) : 0.26,
-        specular: 0xe0f2fe,
-        shininess: node.tier === 3 ? 65 : 38,
-        transparent: node.isBg,
-        opacity: baseOpacity,
+        emissiveIntensity: .26, specular: 0xe0f2fe, shininess: 65,
       });
     }
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, node.tier <= 2 ? 24 : 12, node.tier <= 2 ? 24 : 12), coreMat);
-    if (node.isBg && node.recent7d) {
-      sphere.userData.recent7dPulse = true;
-      sphere.userData.pulsePhase = (node.id.charCodeAt(node.id.length - 1) || 0) * 0.37;
-    }
+    const sphere = new THREE.Mesh(shape(node.tier, () =>
+      new THREE.SphereGeometry(radius, node.tier <= 2 ? 20 : 10, node.tier <= 2 ? 16 : 8)), coreMat);
     group.add(sphere);
 
     // Translucent outer wireframe shell + tilted orbital ring rotating on unique oblique axes for tier 1 / 2
@@ -501,7 +494,7 @@
         transparent: true,
         opacity: 0.34,
       });
-      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(radius * 1.56, 1), shellMat);
+      const shell = new THREE.Mesh(shape('shell'+node.tier, () => new THREE.IcosahedronGeometry(radius * 1.56, 1)), shellMat);
       const seed = (node.id.charCodeAt(node.id.length - 1) || 1);
       shell.rotation.set(seed * 0.4, seed * 0.7, seed * 0.25);
       group.add(shell);
@@ -518,7 +511,7 @@
           transparent: true,
           opacity: 0.45,
         });
-        const eqRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.88, 0.16, 6, 48), ringMat);
+        const eqRing = new THREE.Mesh(shape('eq', () => new THREE.TorusGeometry(radius * 1.88, 0.16, 6, 48)), ringMat);
         eqRing.rotation.set(Math.PI * 0.34 + (seed % 3) * 0.18, seed * 0.5, 0.15);
         group.add(eqRing);
         rotatingShells.push({
@@ -584,47 +577,12 @@
   }
 
   function refreshStyles() {
-    if (!fg) return;
+    if (!fg || !updateColors) return;
     const aid = activeId();
     const lit = aid && adj[aid] ? new Set([aid, ...adj[aid]]) : null;
 
-    fg.linkColor(l => {
-      const s = typeof l.source === 'object' ? l.source.id : l.source;
-      const t = typeof l.target === 'object' ? l.target.id : l.target;
-      const hot = aid && (s === aid || t === aid);
-      if (hot) return COLORS[byId[aid]?.domain] || COLORS.core;
-      if (aid) return 'rgba(148,163,184,0.08)';
-      if (activeFilter !== 'all') {
-        const sn = byId[s], tn = byId[t];
-        if (!sn || !tn || (!nodeMatchesFilter(sn) || !nodeMatchesFilter(tn))) {
-          return 'rgba(148,163,184,0.06)';
-        }
-      }
-      if (l.isBg) return 'rgba(148,163,184,0.28)';
-      const tn = byId[t];
-      return (tn && tn.domain === 'sys') ? '#2dd4bf'
-        : (tn && tn.domain === 'vis') ? '#fb923c'
-        : '#38bdf8';
-    });
-
-    fg.linkOpacity(aid ? 0.85 : 0.44);
-
-    fg.linkWidth(l => {
-      const s = typeof l.source === 'object' ? l.source.id : l.source;
-      const t = typeof l.target === 'object' ? l.target.id : l.target;
-      if (aid && (s === aid || t === aid)) return 0.72;
-      return l.isBg ? 0.24 : 0.34;
-    });
-
-    fg.linkDirectionalParticles(l => {
-      if (reducedMotion) return 0;
-      const s = typeof l.source === 'object' ? l.source.id : l.source;
-      const t = typeof l.target === 'object' ? l.target.id : l.target;
-      if (aid && (s === aid || t === aid)) return 2;
-      return l.isBg ? 0 : 2;
-    });
-
-    nodes.forEach(n => {
+    updateColors(aid, lit);
+    core.forEach(n => {
       if (!n.__threeObj) return;
       const isLit = lit ? lit.has(n.id) : nodeMatchesFilter(n);
       n.__threeObj.traverse(child => {
@@ -637,43 +595,234 @@
     updateHud();
   }
 
+  // Draw the anonymous topology in batches. The force engine still owns all
+  // positions and individual pick targets, including anonymous tooltips.
+  const background = nodes.filter(n => n.isBg);
+  const core = nodes.filter(n => !n.isBg);
+  const shapes = new Map();
+  function shape(key, make) {
+    if (!shapes.has(key)) shapes.set(key, make());
+    return shapes.get(key);
+  }
+
+  let updatePositions, updateColors, animateBatches;
+  function buildBatches() {
+    const T = window.THREE;
+    const matrix = new T.Matrix4();
+    const color = new T.Color();
+    const stars = [false, true].map(recent => {
+      const list = background.filter(n => !!n.recent7d === recent);
+      const mesh = new T.InstancedMesh(shape('stars', () => new T.SphereGeometry(1, 8, 6)),
+        new T.MeshPhongMaterial({ transparent: true, opacity: recent ? .92 : .72,
+          specular: 0x99aabb, shininess: 32 }), list.length);
+      list.forEach(n => {
+        n.tint = new T.Color(COLORS[n.domain] || COLORS.core);
+        if (recent) n.tint.lerp(new T.Color(0xffffff), .22);
+        n.radius = Math.max(.85, Math.min(1.9, .85 + ((n.weight ?? 1) - .8) * .75));
+      });
+      mesh.frustumCulled = false;
+      mesh.raycast = () => {};
+      fg.scene().add(mesh);
+      return { list, mesh };
+    });
+
+    const edges = links.map(l => ({
+      a: byId[l.source.id ?? l.source], b: byId[l.target.id ?? l.target], bg: l.isBg
+    }));
+    const steps = 10;
+    const count = edges.length * (steps + 1);
+    const xyz = new T.BufferAttribute(new Float32Array(count * 3), 3);
+    const rgb = new T.BufferAttribute(new Float32Array(count * 3), 3);
+    const indices = [];
+    edges.forEach((edge, i) => {
+      edge.start = i * (steps + 1);
+      for (let j = edge.start; j < edge.start + steps; j++) indices.push(j, j + 1);
+    });
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', xyz);
+    geometry.setAttribute('color', rgb);
+    geometry.setIndex(indices);
+    const arcs = new T.LineSegments(geometry, new T.LineBasicMaterial({
+      vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false
+    }));
+    arcs.frustumCulled = false;
+    arcs.raycast = () => {};
+    fg.scene().add(arcs);
+
+    const paths = edges.filter(e => !e.bg);
+    const dots = new T.BufferAttribute(new Float32Array(paths.length * 3), 3);
+    const particles = new T.Points(new T.BufferGeometry().setAttribute('position', dots),
+      new T.PointsMaterial({ color: 0xbfeaff, size: 2.6, transparent: true, depthWrite: false }));
+    particles.frustumCulled = false;
+    particles.visible = !reducedMotion;
+    particles.raycast = () => {};
+    fg.scene().add(particles);
+
+    updatePositions = () => {
+      for (const { mesh, list } of stars) {
+        list.forEach((n, i) => {
+          matrix.makeScale(n.radius, n.radius, n.radius).setPosition(n.x, n.y, n.z);
+          mesh.setMatrixAt(i, matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+      for (const { a, b, start } of edges) {
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        for (let j = 0; j <= steps; j++) {
+          const t = j / steps, bend = t * (1 - t) * .36;
+          xyz.setXYZ(start + j, a.x + dx*t + dy*bend, a.y + dy*t - dx*bend, a.z + dz*t);
+        }
+      }
+      xyz.needsUpdate = true;
+    };
+    updateColors = (aid, lit) => {
+      for (const { mesh, list } of stars) {
+        list.forEach((n, i) => {
+          const bright = lit ? lit.has(n.id) : nodeMatchesFilter(n);
+          mesh.setColorAt(i, color.copy(n.tint).multiplyScalar(bright ? 1.25 : .32));
+        });
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      }
+      for (const { a, b, start, bg } of edges) {
+        const hot = aid && (a.id === aid || b.id === aid);
+        const dim = aid || !nodeMatchesFilter(a) || !nodeMatchesFilter(b);
+        color.set(hot ? COLORS[byId[aid].domain] : bg ? '#94a3b8' : COLORS[b.domain] || COLORS.core);
+        color.multiplyScalar(hot ? .86 : dim ? .02 : bg ? .12 : .46);
+        for (let j = start; j <= start + steps; j++) rgb.setXYZ(j, color.r, color.g, color.b);
+      }
+      rgb.needsUpdate = true;
+    };
+    animateBatches = t => {
+      particles.visible = !reducedMotion && quality < 2;
+      if (!particles.visible) return;
+      stars[1].mesh.material.opacity = .81 + .11 * Math.sin(t * 2.2);
+      for (let i = 0; i < paths.length; i++) {
+        const u = ((t * .28 + i * .618) % 1) * steps;
+        const k = paths[i].start + Math.floor(u), f = u % 1;
+        for (let d = 0; d < 3; d++) {
+          const j = 3*k + d;
+          dots.array[3*i+d] = xyz.array[j]*(1-f) + xyz.array[j+3]*f;
+        }
+      }
+      dots.needsUpdate = true;
+    };
+    updatePositions();
+  }
+
+  let quality = 0, resizeTimer, lastFrame = 0, sampleStart = 0, frames = 0;
+  let inView = true, drawerTimer, drawerPaused = false;
+  function tuneResolution() {
+    const cap = [1.5, 1, .8][quality];
+    const ratio = Math.min(devicePixelRatio || 1, cap);
+    const renderer = fg.renderer(), composer = fg.postProcessingComposer();
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    composer.setPixelRatio(ratio);
+    bloomPass?.setSize(renderer.domElement.width, renderer.domElement.height);
+  }
+
+  // The bundled graph renders once synchronously on resume. While idle we
+  // request just that one frame, cancelling its continuous loop immediately.
+  let idle = false, activeUntil = 0;
+  function wake() {
+    activeUntil = performance.now() + (reducedMotion ? 1600 : 12000);
+    if (idle && animRaf) {
+      idle = false;
+      frames = 0;
+      lastFrame = sampleStart = performance.now();
+      fg.resumeAnimation();
+    }
+  }
+
+  function syncPlayback() {
+    const play = inView && !document.hidden && !drawerPaused && document.body.dataset.mode === '3d';
+    if (play && !animRaf) {
+      lastFrame = sampleStart = performance.now();
+      frames = 0;
+      idle = false;
+      wake();
+      fg.resumeAnimation();
+      startLoop();
+    } else if (!play) {
+      fg.pauseAnimation();
+      cancelAnimationFrame(animRaf);
+      animRaf = null;
+    }
+  }
+
+  function observeHero() {
+    const hero = document.getElementById('hero');
+    for (const event of ['pointermove', 'pointerdown', 'wheel', 'input', 'click']) {
+      hero.addEventListener(event, wake, { passive: true });
+    }
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio > 0;
+      syncPlayback();
+    }, { threshold: [0, .001] }).observe(hero);
+    document.addEventListener('visibilitychange', syncPlayback);
+    new MutationObserver(syncPlayback).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+    PORTFOLIO_HOOKS.on('drawer:open', () => {
+      clearTimeout(drawerTimer);
+      drawerTimer = setTimeout(() => { drawerPaused = true; syncPlayback(); }, reducedMotion ? 100 : 980);
+    });
+    PORTFOLIO_HOOKS.on('drawer:close', () => {
+      clearTimeout(drawerTimer);
+      drawerPaused = false;
+      syncPlayback();
+    });
+    syncPlayback();
+  }
+
   function startLoop() {
     if (animRaf) return;
-    const tick = () => {
-      if (!fg) return;
+    const tick = now => {
+      if (!idle && now > activeUntil) {
+        idle = true;
+        fg.pauseAnimation();
+      }
+      if (idle && now - lastFrame < (reducedMotion ? 250 : 32)) {
+        animRaf = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.max(0, Math.min(.066, (now - lastFrame) / 1000));
+      lastFrame = now;
+      const step = dt * 60;
+      if (!reducedMotion) elapsed += dt;
+      frames++;
+      if (now - sampleStart > 1800) {
+        if (!idle && frames * 1000 / (now - sampleStart) < 43 && quality < 2) {
+          quality++;
+          tuneResolution();
+        }
+        frames = 0;
+        sampleStart = now;
+      }
+      animateBatches(elapsed);
       if (orbitalRings && !reducedMotion) {
-        orbitalRings.rotation.y += 0.004;
-        orbitalRings.rotation.z += 0.0018;
+        orbitalRings.rotation.y += 0.004 * step;
+        orbitalRings.rotation.z += 0.0018 * step;
       }
       if (armillaryGroup && !reducedMotion) {
-        armillaryGroup.rotation.y += 0.00025;
+        armillaryGroup.rotation.y += 0.00025 * step;
       }
       if (!reducedMotion && rotatingShells.length) {
         for (let i = 0; i < rotatingShells.length; i++) {
           const s = rotatingShells[i];
-          s.mesh.rotation.x += s.rx;
-          s.mesh.rotation.y += s.ry;
-          s.mesh.rotation.z += s.rz;
+          s.mesh.rotation.x += s.rx * step;
+          s.mesh.rotation.y += s.ry * step;
+          s.mesh.rotation.z += s.rz * step;
         }
       }
       if (pipiFloatGroup) {
-        const elapsed = (performance.now() - pipiStartTime) * 0.001;
+        portrait.draw(elapsed, dt, fg.camera().position, pipiState.action);
+        orbitalRings.scale.setScalar(1.65 * pipiState.size);
+        pipiLabelSprite.position.copy(fg.camera().up).multiplyScalar(-34 * pipiState.size);
         const speed = Math.max(0, pipiState.pulseSpeed);
         const pulse = speed > 0 ? (0.5 + 0.5 * Math.sin(elapsed * speed * 1.8)) : 0.65;
-
-        // Animated sprite sheet ping-pong playback (smooth & seamless)
-        if (pipiMat && pipiMat.map && pipiActiveAction && pipiActiveAction.frames > 1) {
-          const n = pipiActiveAction.frames;
-          const period = n * 2 - 2;
-          const raw = Math.floor(elapsed * (pipiActiveAction.fps || 12)) % period;
-          const frame = raw < n ? raw : period - raw;
-          pipiMat.map.offset.x = frame / n;
-        }
 
         // Dynamic breathing pulse glow behind Pipi + synced dual orbital rings
         const sz = pipiState.size;
         if (pipiPulseGlow && pipiPulseMat) {
-          const glowScale = (32 + pulse * 10) * sz;
+          const glowScale = (65 + pulse * 14) * sz;
           pipiPulseGlow.scale.set(glowScale, glowScale, 1);
           pipiPulseMat.opacity = 0.34 + pulse * 0.42;
         }
@@ -688,37 +837,27 @@
         const amp = doDance ? pipiState.danceAmount : 0;
         if (doDance) {
           const beat = elapsed * 3.4;
-          pipiFloatGroup.position.y = Math.abs(Math.sin(beat)) * 1.6 * amp;
+          pipiFloatGroup.position.y = (1 - Math.cos(beat * 2)) * 1.1 * amp;
           if (pipiSprite) {
             const sway = Math.sin(beat * 0.5) * 0.095 * amp;
             const squash = Math.sin(beat * 2) * 0.032 * amp;
             pipiMat.rotation = sway;
-            pipiSprite.scale.set(26 * sz * (1 + squash), 26 * sz * (1 - squash), 1);
+            pipiSprite.scale.set(54 * sz * (1 + squash), 54 * sz * (1 - squash), 1);
           }
         } else {
           pipiFloatGroup.position.y = Math.sin(elapsed * 1.2) * 0.35;
           if (pipiSprite) {
             pipiMat.rotation = 0;
-            pipiSprite.scale.set(26 * sz, 26 * sz, 1);
-          }
-        }
-      }
-      if (!reducedMotion) {
-        const tPulse = (performance.now() - pipiStartTime) * 0.0022;
-        for (let i = 0; i < nodes.length; i++) {
-          const n = nodes[i];
-          if (n.isBg && n.recent7d && n.__threeObj) {
-            const first = n.__threeObj.children[0];
-            if (first && first.userData && first.userData.recent7dPulse && first.material) {
-              first.material.opacity = 0.62 + 0.30 * (0.5 + 0.5 * Math.sin(tPulse + first.userData.pulsePhase));
-            }
+            pipiSprite.scale.set(54 * sz, 54 * sz, 1);
           }
         }
       }
       if (autoOrbit && !selectedId && !hoverId && document.body.dataset.mode === '3d') {
-        orbitAngle += 0.0009;
-        fg.cameraPosition({ x: Math.sin(orbitAngle) * DEFAULT_ORBIT_R, y: DEFAULT_CAM.y, z: Math.cos(orbitAngle) * DEFAULT_ORBIT_R }, { x: 0, y: 0, z: 0 });
+        orbitAngle += 0.0009 * step;
+        fg.camera().position.set(Math.sin(orbitAngle) * DEFAULT_ORBIT_R, DEFAULT_CAM.y, Math.cos(orbitAngle) * DEFAULT_ORBIT_R);
+        fg.camera().lookAt(0, 0, 0);
       }
+      if (idle) fg.resumeAnimation().pauseAnimation();
       animRaf = requestAnimationFrame(tick);
     };
     animRaf = requestAnimationFrame(tick);
@@ -750,6 +889,7 @@
       .graphData({ nodes, links })
       .nodeId('id')
       .nodeLabel(n => {
+        if (n.tier === 0) return ''; // Persistent PIPI caption already labels the portrait.
         if (n.isBg) {
           const base = n.domainName ? `${n.domainName} · 匿名卡` : (n.kind || n.label);
           const mo = n.month ? ` · ${n.month}` : '';
@@ -759,14 +899,9 @@
         return `${n.idx ? n.idx + ' ' : ''}${n.label}`;
       })
       .nodeThreeObject(buildNodeObject)
-      .linkCurvature(0.18)
-      .linkOpacity(0.44)
-      .linkDirectionalParticleSpeed(0.0055)
-      .linkDirectionalParticleWidth(1.35)
-      .linkDirectionalParticleColor(l => {
-        const t = typeof l.target === 'object' ? l.target : byId[l.target];
-        return (t && COLORS[t.domain]) || '#e0f2fe';
-      })
+      .linkVisibility(false)
+      .cooldownTicks(115)
+      .onEngineTick(() => updatePositions?.())
       .onNodeHover(node => {
         hoverId = node ? node.id : null;
         container.style.cursor = node ? 'pointer' : 'grab';
@@ -792,6 +927,14 @@
         0.52, // radius
         0.24  // threshold
       );
+      // The composer also resizes asynchronously after a viewport change.
+      const sizePass = bloomPass.setSize.bind(bloomPass);
+      bloomPass.setSize = (width, height) => {
+        const scale = [.72, .55, .4][quality];
+        const w = Math.round(width * scale), h = Math.round(height * scale);
+        bloomPass.resolution.set(w, h);
+        sizePass(w, h);
+      };
       fg.postProcessingComposer().addPass(bloomPass);
     }
 
@@ -807,19 +950,24 @@
     // Angled cinematic 3D overview camera framing all 498 nodes + armillary rings
     fg.cameraPosition({ ...DEFAULT_CAM }, { x: 0, y: 0, z: 0 });
 
+    buildBatches();
     initialized = true;
     refreshStyles();
-    startLoop();
+    tuneResolution();
+    observeHero();
     return true;
   }
 
   function resize() {
+    wake();
     if (!fg || !container) return;
-    const rect = container.getBoundingClientRect();
-    const w = Math.max(280, rect.width);
-    const h = Math.max(260, rect.height);
-    fg.width(w).height(h);
-    if (bloomPass) bloomPass.resolution.set(w, h);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (document.body.dataset.mode !== '3d') return;
+      const rect = container.getBoundingClientRect();
+      fg.width(Math.max(280, rect.width)).height(Math.max(260, rect.height));
+      tuneResolution();
+    }, 90);
   }
 
   function flyTo(node, dist = 235) {
@@ -830,13 +978,14 @@
     // Shift camera target slightly right so focused star sits centered in visible left canvas beside drawer
     const desktopOffset = window.innerWidth > 820 ? 52 : 0;
     fg.cameraPosition(
-      { x: x * distRatio + desktopOffset, y: y * distRatio + 28, z: z * distRatio },
+      { x: x * distRatio + desktopOffset, y: y * distRatio + 28, z: z * distRatio || (node.tier === 0 ? dist : 0) },
       { x: x + desktopOffset * 0.72, y, z },
       reducedMotion ? 0 : 850
     );
   }
 
   function selectNode(id, doZoom = true) {
+    wake();
     selectedId = id;
     stopAutoOrbit();
     refreshStyles();
@@ -848,16 +997,19 @@
   }
 
   function setHover(id) {
+    wake();
     hoverId = id;
     refreshStyles();
   }
 
   function setFilter(filter) {
+    wake();
     activeFilter = filter;
     refreshStyles();
   }
 
   function resetView() {
+    wake();
     selectedId = null;
     hoverId = null;
     stopAutoOrbit();
@@ -867,62 +1019,40 @@
   }
 
   function jolt() {
+    wake();
     if (!fg) return;
     fg.d3ReheatSimulation();
   }
 
   function zoomBy(factor) {
+    wake();
     if (!fg) return;
     stopAutoOrbit();
     const pos = fg.cameraPosition();
     const scale = 1 / factor;
-    fg.cameraPosition({ x: pos.x * scale, y: pos.y * scale, z: pos.z * scale }, undefined, 220);
+    fg.cameraPosition({ x: pos.x * scale, y: pos.y * scale, z: pos.z * scale }, undefined, reducedMotion ? 0 : 220);
   }
 
   function setCamera(pos, lookAt = { x: 0, y: 0, z: 0 }, ms = 0) {
+    wake();
     stopAutoOrbit();
-    if (fg) fg.cameraPosition(pos, lookAt, ms);
-  }
-
-  function loadPipiActionTexture(action) {
-    const THREE = window.THREE;
-    if (pipiTexCache[action.id]) return pipiTexCache[action.id];
-    const loader = new THREE.TextureLoader();
-    const tex = loader.load(action.file);
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.repeat.set(1 / action.frames, 1);
-    tex.offset.set(0, 0);
-    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
-    pipiTexCache[action.id] = tex;
-    return tex;
+    if (fg) fg.cameraPosition(pos, lookAt, reducedMotion ? 0 : ms);
   }
 
   function applyPipiConfig(patch = {}) {
+    wake();
     const THREE = window.THREE;
     Object.assign(pipiState, patch);
     window.PIPI_CORE_CONFIG.current = { ...pipiState };
 
-    if (patch.action) {
-      const next = PIPI_ACTIONS.find(a => a.id === patch.action);
-      if (next) {
-        pipiActiveAction = next;
-        if (pipiMat) {
-          pipiMat.map = loadPipiActionTexture(next);
-          pipiMat.needsUpdate = true;
-        }
-      }
-    }
     if (pipiMat && patch.brightness !== undefined) {
       const b = Math.max(0.5, Math.min(2.2, Number(pipiState.brightness)));
-      pipiMat.color.setRGB(b, b, b);
+      pipiMat.color.setScalar(b * .54);
       pipiMat.needsUpdate = true;
     }
     if (pipiSprite && patch.size !== undefined) {
       const sz = Number(pipiState.size);
-      pipiSprite.scale.set(26 * sz, 26 * sz, 1);
+      pipiSprite.scale.set(54 * sz, 54 * sz, 1);
     }
     if (patch.glowColor && THREE) {
       const preset = PIPI_GLOW_PRESETS[pipiState.glowColor] || PIPI_GLOW_PRESETS.ice;
@@ -937,6 +1067,7 @@
         pipiRingMats[2].color.set(preset.ring2);
       }
     }
+    window.PORTFOLIO_HOOKS?.emit('pipi:change', { config: { ...pipiState } });
     return { ...pipiState };
   }
 
@@ -954,6 +1085,9 @@
     const passes = (composer && composer.passes) ? composer.passes : [];
     const hasBloom = passes.some(p => p.constructor && p.constructor.name === 'UnrealBloomPass');
     return {
+      pixelRatio: fg.renderer().getPixelRatio(),
+      brightWidth: bloomPass?.renderTargetBright.width,
+      brightHeight: bloomPass?.renderTargetBright.height,
       passCount: passes.length,
       hasUnrealBloomPass: hasBloom,
       passNames: passes.map(p => (p.constructor && p.constructor.name) || 'Pass'),

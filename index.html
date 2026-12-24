@@ -244,6 +244,7 @@
   <script src="data.js"></script>
   <script src="constellation.js"></script>
   <script src="graph.js"></script>
+  <script src="pipi.js"></script>
   <script src="graph3d.js"></script>
   <script src="hooks.js"></script>
   <script src="app.js"></script>
@@ -261,7 +262,6 @@
 
       function syncUI(cfg) {
         if (!cfg) return;
-        window.PORTFOLIO_HOOKS?.emit('pipi:change', { config: { ...cfg } });
         sizeEl.value = cfg.size;
         document.getElementById('val-pipi-size').textContent = Number(cfg.size).toFixed(2);
         brightEl.value = cfg.brightness;
