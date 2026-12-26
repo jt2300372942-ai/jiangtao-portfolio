@@ -49,12 +49,13 @@ window.createPipiPortrait = function (hero, reduced) {
   hero.addEventListener('pointercancel', center);
   hero.addEventListener('pointerup', e => { if (e.pointerType === 'touch') center(); });
 
-  function draw(t, dt, camera, action) {
+  function draw(t, dt, camera, action, gaze) {
     const a = Math.atan2(camera.x,camera.z) - .611;
     const v = .262 - Math.atan2(camera.y,Math.hypot(camera.x,camera.z));
     const ease = reduced ? 1 : 1-Math.exp(-dt*9);
-    yaw += (Math.tanh(1.25*px - 1.55*Math.sin(a)) - yaw)*ease;
-    pitch += (Math.tanh(py - 1.6*v) - pitch)*ease;
+    const tracking = gaze && (gaze.x || gaze.y);
+    yaw += (Math.tanh(tracking ? 4*gaze.x : 1.25*px - 1.55*Math.sin(a)) - yaw)*ease;
+    pitch += (Math.tanh(tracking ? -3*gaze.y : py - 1.6*v) - pitch)*ease;
     const proud = action === 'e06', snack = action === 'p07';
     const breath = Math.sin(t*2.6);
     c.clearRect(0,0,256,256);

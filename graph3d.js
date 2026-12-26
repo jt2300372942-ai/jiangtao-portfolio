@@ -1,6 +1,7 @@
 // 江涛个人作品集 V7 · 真 3D 体积星空 + UnrealBloomPass 后处理辉光
 (() => {
   const { nodes: CORE_NODES, edges: CORE_EDGES } = window.PORTFOLIO_DATA;
+  const C = window.CARD_INDEX;
   const CONSTELLATION = window.OBSIDIAN_CONSTELLATION || { nodes: [], links: [] };
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -382,6 +383,7 @@
       const backdrop = new THREE.Sprite(backdropMat);
       backdrop.scale.set(30, 30, 1);
       backdrop.renderOrder = 997;
+      backdrop.raycast = () => {};
       floatGroup.add(backdrop);
 
       // Dynamic breathing pulse glow sprite behind Pipi (warm ice-blue / gold / teal)
@@ -399,6 +401,7 @@
       pipiPulseGlow = new THREE.Sprite(pipiPulseMat);
       pipiPulseGlow.scale.set(34, 34, 1);
       pipiPulseGlow.renderOrder = 998;
+      pipiPulseGlow.raycast = () => {};
       floatGroup.add(pipiPulseGlow);
 
       portrait = window.createPipiPortrait(document.getElementById('hero'), reducedMotion);
@@ -445,6 +448,7 @@
       const r2 = new THREE.Mesh(new THREE.TorusGeometry(22, 0.17, 8, 72), ringMat2);
       r2.rotation.x = Math.PI * -0.28;
       r2.rotation.y = Math.PI * 0.22;
+      r0.raycast = r1.raycast = r2.raycast = () => {};
       rings.add(r0, r1, r2);
       group.add(rings);
       orbitalRings = rings;
@@ -497,6 +501,7 @@
       const shell = new THREE.Mesh(shape('shell'+node.tier, () => new THREE.IcosahedronGeometry(radius * 1.56, 1)), shellMat);
       const seed = (node.id.charCodeAt(node.id.length - 1) || 1);
       shell.rotation.set(seed * 0.4, seed * 0.7, seed * 0.25);
+      shell.raycast = () => {};
       group.add(shell);
       rotatingShells.push({
         mesh: shell,
@@ -513,6 +518,7 @@
         });
         const eqRing = new THREE.Mesh(shape('eq', () => new THREE.TorusGeometry(radius * 1.88, 0.16, 6, 48)), ringMat);
         eqRing.rotation.set(Math.PI * 0.34 + (seed % 3) * 0.18, seed * 0.5, 0.15);
+        eqRing.raycast = () => {};
         group.add(eqRing);
         rotatingShells.push({
           mesh: eqRing,
@@ -529,7 +535,7 @@
       const labelSprite = createTextSprite(
         text,
         '#f1f5f9',
-        node.tier === 2 ? 28 : 24,
+        node.tier === 2 ? 32 : 26,
         col
       );
       labelSprite.userData.isLabel = true;
@@ -540,13 +546,30 @@
     return group;
   }
 
-  function activeId() { return hoverId || selectedId; }
+  let pinId, previousView;
+  function activeId() { return selectedId || pinId || hoverId; }
+  function locate(id) {
+    if (!fg) return;
+    pinId = id;
+    hoverId = null;
+    if (id && byId[id]) {
+      previousView = {pos:fg.camera().position.clone(),target:fg.controls().target.clone()};
+      const n = byId[id], center = new THREE.Vector3(n.x,n.y,n.z);
+      const view = previousView.pos.clone().sub(previousView.target).setLength(275).add(center);
+      setCamera(view,center,0);
+    } else if (previousView) {
+      setCamera(previousView.pos,previousView.target,0);
+      previousView = null;
+    }
+    refreshStyles();
+  }
 
   function nodeMatchesFilter(n) {
-    return activeFilter === 'all' || n.tier === 0 || n.domain === activeFilter;
+    return C.matches(n,activeFilter);
   }
 
   function updateHud() {
+    if (document.body.dataset.mode !== '3d') return;
     const nodesEl = document.getElementById('hud-nodes');
     const edgesEl = document.getElementById('hud-edges');
     const zoomEl = document.getElementById('hud-zoom');
@@ -558,7 +581,7 @@
     if (noteEl && CONSTELLATION) {
       const m = CONSTELLATION.meta;
       if (m && m.placeholderConstellation === false) {
-        noteEl.textContent = `已同步 Obsidian 脱敏结构 · ${m.totalNodes} 张卡（近30天更新 ${m.recent30dCount}）· 仅领域/时间/拓扑`;
+        noteEl.textContent = `${m.totalNodes} 张知识卡`;
       } else if (CONSTELLATION.note) {
         noteEl.textContent = CONSTELLATION.note;
       }
@@ -567,7 +590,7 @@
     const aid = activeId();
     if (aid && byId[aid]) {
       const n = byId[aid];
-      focusEl.textContent = `FOCUS: ${n.idx ? n.idx + ' ' : ''}${n.label} · ${adj[aid]?.size || 0} LINKS`;
+      focusEl.textContent = `FOCUS: ${n.idx ? n.idx + ' ' : ''}${n.label} · ${C.related.get(aid)?.size || 0} LINKS`;
     } else if (activeFilter !== 'all') {
       const names = { sys: '业务系统', core: '知识与转译', vis: '视觉与表达' };
       focusEl.textContent = `FILTER: ${names[activeFilter]} · 拖动旋转星空`;
@@ -579,13 +602,25 @@
   function refreshStyles() {
     if (!fg || !updateColors) return;
     const aid = activeId();
-    const lit = aid && adj[aid] ? new Set([aid, ...adj[aid]]) : null;
+    const lit = aid && C.related.has(aid) ? C.network(aid) : null;
 
     updateColors(aid, lit);
     core.forEach(n => {
       if (!n.__threeObj) return;
-      const isLit = lit ? lit.has(n.id) : nodeMatchesFilter(n);
+      const isLit = n.tier === 0 || (lit ? lit.has(n.id) : nodeMatchesFilter(n));
       n.__threeObj.traverse(child => {
+        if (child.isMesh && n.tier > 0) {
+          const m = child.material;
+          if (m.userData.baseOpacity === undefined) {
+            m.userData.baseOpacity = m.opacity;
+            m.userData.tint = m.color.clone();
+            m.userData.glow = m.emissiveIntensity;
+            m.transparent = true;
+          }
+          m.opacity = m.userData.baseOpacity * (isLit ? 1 : .18);
+          m.color.copy(m.userData.tint).multiplyScalar(isLit ? 1 : .16);
+          if (m.emissive) m.emissiveIntensity = isLit ? m.userData.glow : 0;
+        }
         if (child.isSprite && child.userData.isLabel) {
           child.material.opacity = isLit ? 0.96 : 0.14;
         }
@@ -616,7 +651,7 @@
         new T.MeshPhongMaterial({ transparent: true, opacity: recent ? .92 : .72,
           specular: 0x99aabb, shininess: 32 }), list.length);
       list.forEach(n => {
-        n.tint = new T.Color(COLORS[n.domain] || COLORS.core);
+        n.tint = new T.Color(C.phases[C.phaseOf(n.id)]?.[2] || COLORS[n.domain] || COLORS.core);
         if (recent) n.tint.lerp(new T.Color(0xffffff), .22);
         n.radius = Math.max(.85, Math.min(1.9, .85 + ((n.weight ?? 1) - .8) * .75));
       });
@@ -629,6 +664,9 @@
     const edges = links.map(l => ({
       a: byId[l.source.id ?? l.source], b: byId[l.target.id ?? l.target], bg: l.isBg
     }));
+    for (const link of C.projectLinks) {
+      edges.push({a:byId[link.id],b:byId[link.card],bg:true,usage:true,applied:link.applied});
+    }
     const steps = 10;
     const count = edges.length * (steps + 1);
     const xyz = new T.BufferAttribute(new Float32Array(count * 3), 3);
@@ -658,7 +696,53 @@
     particles.raycast = () => {};
     fg.scene().add(particles);
 
+    // One point batch per shape. No extra meshes or texture per card.
+    const badges = ['method','practice','seen','current','tested','draft','cited'].map((flag,index) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = C.phases[flag]?.[2] || (flag==='current'?'#ffffff':flag==='seen'?'#a4cbff':'#f0a7e8');
+      ctx.lineWidth = [7,6,5,3,5,8,5][index];
+      ctx.beginPath();
+      if (C.phases[flag]) {
+        ctx.shadowBlur = flag === 'tested' ? 0 : 9;
+        ctx.shadowColor = ctx.strokeStyle;
+      }
+      if (flag === 'draft') {
+        ctx.moveTo(8,32); ctx.lineTo(56,32); ctx.moveTo(32,8); ctx.lineTo(32,56);
+      } else if (flag === 'method') {
+        ctx.moveTo(32,6); ctx.lineTo(58,32); ctx.lineTo(32,58); ctx.lineTo(6,32); ctx.closePath();
+      } else if (flag === 'tested' || flag === 'cited') {
+        ctx.moveTo(32,4); ctx.lineTo(60,55); ctx.lineTo(4,55); ctx.closePath();
+      } else if (flag === 'practice') ctx.rect(7,7,50,50);
+      else {
+        ctx.arc(32,32,28,0,Math.PI*2);
+        if (flag === 'current') { ctx.moveTo(54,32); ctx.arc(32,32,22,0,Math.PI*2); }
+      }
+      ctx.stroke();
+      const attr = new T.BufferAttribute(new Float32Array(nodes.length*3),3);
+      const geo = new T.BufferGeometry().setAttribute('position',attr);
+      const points = new T.Points(geo,new T.PointsMaterial({
+        map:new T.CanvasTexture(canvas), size:[20,20,28,38,15,20,32][index], sizeAttenuation:false,
+        transparent:true, depthTest:false, depthWrite:false, fog:false, opacity:flag==='tested' ? .74 : .96
+      }));
+      points.frustumCulled = false;
+      points.renderOrder = 990 + index;
+      points.raycast = () => {};
+      fg.scene().add(points);
+      return {flag,points,attr,list:[]};
+    });
+    function placeBadges() {
+      for (const {list,attr,points} of badges) {
+        points.visible = list.length > 0;
+        points.geometry.setDrawRange(0,list.length);
+        for (let i=0;i<list.length;i++) attr.setXYZ(i,list[i].x,list[i].y,list[i].z);
+        attr.needsUpdate = true;
+      }
+    }
+
     updatePositions = () => {
+      placeBadges();
       for (const { mesh, list } of stars) {
         list.forEach((n, i) => {
           matrix.makeScale(n.radius, n.radius, n.radius).setPosition(n.x, n.y, n.z);
@@ -676,24 +760,28 @@
       xyz.needsUpdate = true;
     };
     updateColors = (aid, lit) => {
+      for (const badge of badges) {
+        badge.list = nodes.filter(n => (C.has(n.id,badge.flag) || (badge.flag==='current' && n.id===pinId)) && (lit ? lit.has(n.id) : nodeMatchesFilter(n)));
+      }
+      placeBadges();
       for (const { mesh, list } of stars) {
         list.forEach((n, i) => {
           const bright = lit ? lit.has(n.id) : nodeMatchesFilter(n);
-          mesh.setColorAt(i, color.copy(n.tint).multiplyScalar(bright ? 1.25 : .32));
+          mesh.setColorAt(i, color.copy(n.tint).multiplyScalar(bright ? 1.25 : .08));
         });
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
-      for (const { a, b, start, bg } of edges) {
-        const hot = aid && (a.id === aid || b.id === aid);
+      for (const { a, b, start, bg, usage, applied } of edges) {
+        const hot = aid && (a.id === aid || b.id === aid) && (usage || C.related.get(a.id).has(b.id));
         const dim = aid || !nodeMatchesFilter(a) || !nodeMatchesFilter(b);
-        color.set(hot ? COLORS[byId[aid].domain] : bg ? '#94a3b8' : COLORS[b.domain] || COLORS.core);
-        color.multiplyScalar(hot ? .86 : dim ? .02 : bg ? .12 : .46);
+        color.set(usage ? (applied ? '#62efcb' : '#f0a7e8') : hot ? COLORS[byId[aid].domain] : bg ? '#94a3b8' : COLORS[b.domain] || COLORS.core);
+        color.multiplyScalar(hot ? .86 : usage ? 0 : dim ? .02 : bg ? .12 : .46);
         for (let j = start; j <= start + steps; j++) rgb.setXYZ(j, color.r, color.g, color.b);
       }
       rgb.needsUpdate = true;
     };
     animateBatches = t => {
-      particles.visible = !reducedMotion && quality < 2;
+      particles.visible = !reducedMotion && quality < 2 && !activeId() && activeFilter === 'all' && !C.state.filters.size;
       if (!particles.visible) return;
       stars[1].mesh.material.opacity = .81 + .11 * Math.sin(t * 2.2);
       for (let i = 0; i < paths.length; i++) {
@@ -761,6 +849,8 @@
     document.addEventListener('visibilitychange', syncPlayback);
     new MutationObserver(syncPlayback).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
     PORTFOLIO_HOOKS.on('drawer:open', () => {
+      drawerPaused = false;
+      syncPlayback();
       clearTimeout(drawerTimer);
       drawerTimer = setTimeout(() => { drawerPaused = true; syncPlayback(); }, reducedMotion ? 100 : 980);
     });
@@ -774,6 +864,7 @@
 
   function startLoop() {
     if (animRaf) return;
+    const gaze = new THREE.Vector3(), origin = new THREE.Vector3();
     const tick = now => {
       if (!idle && now > activeUntil) {
         idle = true;
@@ -813,7 +904,15 @@
         }
       }
       if (pipiFloatGroup) {
-        portrait.draw(elapsed, dt, fg.camera().position, pipiState.action);
+        const target = byId[activeId() || domainId[activeFilter]];
+        let action = pipiState.action;
+        if (!reducedMotion && target && target.id !== 'me') {
+          const camera = fg.camera();
+          origin.set(0,0,0).project(camera);
+          gaze.set(target.x,target.y,target.z).project(camera).sub(origin);
+          if (action === 'e02') action = target.isBg ? 'e15' : target.tier === 2 ? 'e06' : 'e02';
+        } else gaze.set(0,0,0);
+        portrait.draw(elapsed,dt,fg.camera().position,action,gaze);
         orbitalRings.scale.setScalar(1.65 * pipiState.size);
         pipiLabelSprite.position.copy(fg.camera().up).multiplyScalar(-34 * pipiState.size);
         const speed = Math.max(0, pipiState.pulseSpeed);
@@ -867,6 +966,74 @@
     autoOrbit = false;
   }
 
+  // Capture the visible target at press time. Touch has no preceding hover,
+  // and the camera or force layout can move before the next render.
+  function bindCardPicking() {
+    const canvas = fg.renderer().domElement;
+    const point = new THREE.Vector3(), center = new THREE.Vector3();
+    let press = null;
+
+    function pick(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const touch = e.pointerType !== 'mouse';
+      const camera = fg.camera();
+      const focal = rect.height * camera.projectionMatrix.elements[5] / 2;
+      let best = null, score = Infinity;
+      function consider(n, pos, rx, ry, label) {
+        point.copy(pos).applyMatrix4(camera.matrixWorldInverse);
+        if (point.z >= 0) return;
+        const scale = focal / -point.z;
+        point.applyMatrix4(camera.projectionMatrix);
+        if (point.z < -1 || point.z > 1) return;
+        const dx = Math.abs((1 + point.x) * rect.width / 2 - x);
+        const dy = Math.abs((1 - point.y) * rect.height / 2 - y);
+        const gap = label ? Math.max(dx - rx * scale, dy - ry * scale)
+                          : Math.hypot(dx, dy) - rx * scale;
+        const pad = n.isBg ? (touch ? 9 : 3) : (touch ? 15 : 6);
+        if (gap > pad) return;
+        // Prefer actual ink over padding. Use nearest centre in dense clusters.
+        const rank = (gap <= 0 ? (label ? -100 : -50) : gap) + Math.hypot(dx, dy)*.01;
+        if (rank < score) { best = n; score = rank; }
+      }
+      for (const n of nodes) {
+        const obj = n.__threeObj;
+        if (!obj) continue;
+        const radius = n.isBg ? n.radius : n.tier === 0 ? 23*pipiState.size
+          : n.tier === 1 ? 6.2 : n.tier === 2 ? 7.6 : 2.8;
+        consider(n, obj.position, radius, radius, false);
+        if (n.tier <= 2) {
+          const label = obj.children.find(o => o.userData.isLabel);
+          if (label) {
+            center.setFromMatrixPosition(label.matrixWorld);
+            consider(n, center, label.scale.x/2, label.scale.y/2, true);
+          }
+        }
+      }
+      return best;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) { press = null; return; }
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY,
+        tolerance: e.pointerType === 'mouse' ? 5 : 10, node: pick(e) };
+    }, true);
+    function checkMovement(e) {
+      if (press && press.id === e.pointerId &&
+          Math.hypot(e.clientX - press.x, e.clientY - press.y) > press.tolerance) press = null;
+    }
+    window.addEventListener('pointermove', checkMovement, true);
+    window.addEventListener('pointercancel', () => { press = null; }, true);
+    window.addEventListener('blur', () => { press = null; });
+    window.addEventListener('pointerup', e => {
+      if (!press || e.pointerId !== press.id) return;
+      checkMovement(e);
+      const n = press?.node;
+      press = null;
+      if (n && document.body.dataset.mode === '3d') selectNode(n.id, false);
+    }, true);
+  }
+
   function init(el) {
     container = el;
     if (initialized) {
@@ -888,16 +1055,7 @@
       .showNavInfo(false)
       .graphData({ nodes, links })
       .nodeId('id')
-      .nodeLabel(n => {
-        if (n.tier === 0) return ''; // Persistent PIPI caption already labels the portrait.
-        if (n.isBg) {
-          const base = n.domainName ? `${n.domainName} · 匿名卡` : (n.kind || n.label);
-          const mo = n.month ? ` · ${n.month}` : '';
-          const rec = n.recent7d ? '（近7天更新）' : '';
-          return `${base}${mo}${rec}`;
-        }
-        return `${n.idx ? n.idx + ' ' : ''}${n.label}`;
-      })
+      .nodeLabel(n => n.tier === 0 ? '' : C.tooltip(n))
       .nodeThreeObject(buildNodeObject)
       .linkVisibility(false)
       .cooldownTicks(115)
@@ -907,16 +1065,6 @@
         container.style.cursor = node ? 'pointer' : 'grab';
         refreshStyles();
         listeners.onHover(hoverId && !node?.isBg ? hoverId : null);
-      })
-      .onNodeClick(node => {
-        if (!node || node.isBg) return;
-        stopAutoOrbit();
-        selectNode(node.id, true);
-      })
-      .onBackgroundClick(() => {
-        selectedId = null;
-        refreshStyles();
-        listeners.onSelect(null);
       });
 
     // Real UnrealBloomPass post-processing (refined, crisp speculars, Pipi never blown out)
@@ -951,10 +1099,12 @@
     fg.cameraPosition({ ...DEFAULT_CAM }, { x: 0, y: 0, z: 0 });
 
     buildBatches();
+    bindCardPicking();
     initialized = true;
     refreshStyles();
     tuneResolution();
     observeHero();
+    window.addEventListener('cards:change', () => { if (document.body.dataset.mode === '3d') refreshStyles(); });
     return true;
   }
 
@@ -987,13 +1137,17 @@
   function selectNode(id, doZoom = true) {
     wake();
     selectedId = id;
+    hoverId = null;
     stopAutoOrbit();
     refreshStyles();
     const n = id ? byId[id] : null;
     if (n && doZoom && !n.isBg) {
       flyTo(n, n.tier === 0 ? 360 : 235);
     }
-    listeners.onSelect(n && !n.isBg ? n : null);
+    listeners.onSelect(n?.isBg ? {
+      id: n.id, isBg: true, domainName: n.domainName, month: n.month,
+      recent7d: n.recent7d, degree: adj[n.id].size
+    } : n || null);
   }
 
   function setHover(id) {
@@ -1002,9 +1156,29 @@
     refreshStyles();
   }
 
+  const domainId = {core:'d_kb',sys:'d_sys',vis:'d_vis'};
+  let overview;
+  function focusDomain(domain) {
+    if (!fg) return;
+    stopAutoOrbit();
+    const n = byId[domainId[domain]];
+    if (!n) {
+      if (overview) setCamera(overview.pos,overview.target,450);
+      overview = null;
+      return;
+    }
+    if (!overview) overview = {pos:fg.camera().position.clone(),target:fg.controls().target.clone()};
+    const pos = new THREE.Vector3(n.x,n.y,n.z).multiplyScalar(.55);
+    const view = pos.clone().add(new THREE.Vector3(180,125,window.innerWidth < 650 ? 625 : 455));
+    setCamera(view,pos,480);
+  }
+
   function setFilter(filter) {
     wake();
+    hoverId = null;
+    const restore = activeFilter !== 'all' && filter === 'all';
     activeFilter = filter;
+    if (restore) focusDomain('all');
     refreshStyles();
   }
 
@@ -1105,6 +1279,8 @@
     selectNode,
     setHover,
     setFilter,
+    focusDomain,
+    locate,
     resetView,
     jolt,
     zoomBy,

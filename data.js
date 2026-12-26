@@ -1,229 +1,461 @@
-// 江涛个人作品集 V7 · 真实/脱敏结构数据（24 个节点 · 29 条连线）
-window.PORTFOLIO_DATA = {
-  nodes: [
-    // Tier 0: Center
+window.PORTFOLIO_DATA={
+  "nodes": [
     {
-      id: 'me',
-      label: '江涛',
-      tier: 0,
-      domain: 'core',
-      r: 26,
-      kicker: 'CORE · PROFILE',
-      badge: '个人节点',
-      desc: '药学/生命科学硕士，现从事化妆品原料市场与产品相关工作。聚焦把行业专业、业务工作台、知识体系与 AI 视觉表达串成可落地的系统。',
-      tags: ['AI 应用与数智化', '产品经理', '原料技术市场与支持'],
-    },
-
-    // Tier 1: 3 Domains
-    {
-      id: 'd_sys',
-      label: '业务系统',
-      tier: 1,
-      domain: 'sys',
-      r: 15,
-      kicker: 'DOMAIN · SYSTEMS',
-      badge: '系统域',
-      desc: '把分散在文件夹、群聊与表格里的重复动作收拢成能直接上手的小工具与工作台。',
-      tags: ['资料清洗', '发布流', '提效工具'],
+      "id": "me",
+      "label": "江涛",
+      "tier": 0,
+      "domain": "core",
+      "r": 26,
+      "kicker": "CORE · PROFILE",
+      "badge": "个人节点",
+      "desc": "我做化妆品原料市场工作，也制作网站、工作台和视频。",
+      "tags": [
+        "AI 应用与数智化",
+        "产品经理",
+        "原料技术市场与支持"
+      ]
     },
     {
-      id: 'd_kb',
-      label: '知识与转译',
-      tier: 1,
-      domain: 'core',
-      r: 15,
-      kicker: 'DOMAIN · KNOWLEDGE',
-      badge: '知识域',
-      desc: '让专业文献、公司资料、外部卡片与对外展示网页彼此打通，缩短「查到 → 理解 → 表达」的距离。',
-      tags: ['Obsidian', '外部知识卡片', '科学转译'],
+      "id": "d_sys",
+      "label": "业务系统",
+      "tier": 1,
+      "domain": "sys",
+      "r": 15,
+      "kicker": "DOMAIN · SYSTEMS",
+      "badge": "系统域",
+      "desc": "我把整理资料、核对版本和跟进审片进度这些重复工作，做成了两个工作台。",
+      "tags": [
+        "资料清洗",
+        "发布流",
+        "提效工具"
+      ]
     },
     {
-      id: 'd_vis',
-      label: '视觉与表达',
-      tier: 1,
-      domain: 'vis',
-      r: 15,
-      kicker: 'DOMAIN · VISUAL',
-      badge: '视觉域',
-      desc: '用 AI 动画、3D 角色与常规剪辑流，把技术与创意做成别人 3 秒看得懂的动态画面。',
-      tags: ['AI 动画', '3D 试验', '常规剪辑'],
-    },
-
-    // Tier 2: 6 Main Portfolio Modules
-    {
-      id: 'm01',
-      idx: '01',
-      label: '神经酰胺 NP 功效展示网页',
-      short: '神经酰胺 NP 网页',
-      meta: '功效转译 · 在线互动页',
-      status: '已上线',
-      statusType: 'live',
-      tier: 2,
-      domain: 'core',
-      r: 13.5,
-      kicker: '01 · INTERACTIVE WEB',
-      badge: '已上线外链',
-      url: 'https://ceramide.modistobio.com/',
-      desc: '把神经酰胺 NP 的功效机理与文献信息，转译为面向客户与市场团队可直接打开浏览的交互展示网页。',
-      tags: ['已上线', '功效转译', '展示网页'],
+      "id": "d_kb",
+      "label": "知识整理",
+      "tier": 1,
+      "domain": "core",
+      "r": 15,
+      "kicker": "DOMAIN · KNOWLEDGE",
+      "badge": "知识域",
+      "desc": "我从文献和原料资料里找出客户关心的问题，再用图表和网页解释。",
+      "tags": [
+        "Obsidian",
+        "外部知识卡片",
+        "科学转译"
+      ]
     },
     {
-      id: 'm02',
-      idx: '02',
-      label: '久谦资料工作台',
-      short: '久谦资料工作台',
-      meta: '归集清洗 · 检索取件',
-      status: '结构示意',
-      statusType: 'draft',
-      tier: 2,
-      domain: 'sys',
-      r: 13.5,
-      kicker: '02 · WORKBENCH',
-      badge: '脱敏结构示意',
-      desc: '面向多供应商原料资料的归集、清洗、结构化检索与资料取件工作台，解决公盘查找繁琐、版本难核对的痛点。',
-      tags: ['约12家供应商/10,000+份文件（用户自述）', 'INCI 检索', '脱敏边界'],
-    },
-    {
-      id: 'm03',
-      idx: '03',
-      label: '自媒体工作台',
-      short: '自媒体工作台',
-      meta: '素材库 · 多平台发布流',
-      status: '结构示意',
-      statusType: 'draft',
-      tier: 2,
-      domain: 'sys',
-      r: 13.5,
-      kicker: '03 · WORKBENCH',
-      badge: '脱敏结构示意',
-      desc: '整合个人素材库、脚本分镜、审片修改与多平台发布流程，减少素材翻找、状态同步和重复搬运。',
-      tags: ['素材库', '分镜脚本', '发布流'],
-    },
-    {
-      id: 'm04',
-      idx: '04',
-      label: '知识体系基建',
-      short: '知识体系基建',
-      meta: 'Obsidian × 卡片 × 公司库',
-      status: '结构示意',
-      statusType: 'draft',
-      tier: 2,
-      domain: 'core',
-      r: 13.5,
-      kicker: '04 · KNOWLEDGE SYSTEM',
-      badge: '脱敏架构示意',
-      desc: '将 Obsidian 内部成果、外部知识卡片与公司资料库双轨结合，只展示方法与结构，不露私密或公司原文。',
-      tags: ['双轨检索', '知识卡片', '无原文泄露'],
-    },
-    {
-      id: 'm05',
-      idx: '05',
-      label: 'AI 动画 / AIGC',
-      short: 'AI 动画 / AIGC',
-      meta: '4 组实料 · 视频与关键帧',
-      status: '实料视频',
-      statusType: 'media',
-      tier: 2,
-      domain: 'vis',
-      r: 13.5,
-      kicker: '05 · AIGC & 3D MOTION',
-      badge: '实料媒体',
-      desc: '汇总已有 AI 动画与 3D 试验短片（含冰封档案馆开场、日食夜曲、暖光雪景关键帧、红丝带流光实验），抽屉内可直接播放与切换。',
-      tags: ['AIGC', '3D 角色试验', '720p 实料'],
-    },
-    {
-      id: 'm06',
-      idx: '06',
-      label: '常规剪辑流',
-      short: '常规剪辑流',
-      meta: '成片交付 · 效率管线',
-      status: '结构示意',
-      statusType: 'draft',
-      tier: 2,
-      domain: 'vis',
-      r: 13.5,
-      kicker: '06 · EDITING WORKFLOW',
-      badge: '脱敏结构示意',
-      desc: '承接常规商业与个人视频剪辑成片及高效工作流，后续挑选 2–3 条代表样片即可补齐。',
-      tags: ['To B 视频号涨粉 70%（用户自述）', '待挑样片', '剪辑管线'],
-    },
-
-    // Tier 3: 14 Capability & Proof Leaf Nodes
-    { id: 'l01', label: '原料功效转译', tier: 3, domain: 'core', r: 7, kicker: 'SKILL · TRANSLATION', badge: '能力节点', desc: '将文献与原料资料翻译成客户和市场能听懂的表达。', tags: ['药学/生科', '商业提案'] },
-    { id: 'l02', label: '在线展示链接', tier: 3, domain: 'core', r: 7, kicker: 'PROOF · LIVE', badge: '实料', desc: '神经酰胺 NP 展示网页已在线可访，点击 01 板块即可直达。', tags: ['可点击', '实料'] },
-    { id: 'l03', label: '12家 / 1万+文件', tier: 3, domain: 'sys', r: 7, kicker: 'SCALE · 用户自述', badge: '自述口径', desc: '约 12 家供应商 / 10,000+ 份文件（用户自述）。', tags: ['用户自述', '原料资料'] },
-    { id: 'l04', label: '清洗与 INCI 检索', tier: 3, domain: 'sys', r: 7, kicker: 'WORKFLOW · SEARCH', badge: '能力节点', desc: '将散乱的公盘资料清洗去重并建立关键词/INCI 检索入口。', tags: ['结构化', '取件'] },
-    { id: 'l05', label: '素材库管理', tier: 3, domain: 'sys', r: 7, kicker: 'MODULE · ASSETS', badge: '模块', desc: '统一归档图文、音频、镜头与草稿状态。', tags: ['自媒体'] },
-    { id: 'l06', label: '脚本与审片修改', tier: 3, domain: 'sys', r: 7, kicker: 'MODULE · REVIEW', badge: '模块', desc: '串联脚本分镜与审片反馈，减少来回沟通成本。', tags: ['流程化'] },
-    { id: 'l07', label: '多平台发布流', tier: 3, domain: 'sys', r: 7, kicker: 'MODULE · PUBLISH', badge: '模块', desc: '打通草稿、审核与多端发布节奏。', tags: ['发布工作台'] },
-    { id: 'l08', label: 'Obsidian 内部成果', tier: 3, domain: 'core', r: 7, kicker: 'SOURCE · PRIVATE', badge: '架构层', desc: '沉淀方法卡、实践记录与复盘结构（严禁对外露原文）。', tags: ['只展架构'] },
-    { id: 'l09', label: '外部知识卡片', tier: 3, domain: 'core', r: 7, kicker: 'SOURCE · EXTERNAL', badge: '架构层', desc: '收藏同步与转译后的结构化外部知识卡片。', tags: ['可追溯'] },
-    { id: 'l10', label: '公司资料库双轨', tier: 3, domain: 'core', r: 7, kicker: 'SOURCE · ENTERPRISE', badge: '架构层', desc: '按权限边界只读衔接企业知识包与内部检索。', tags: ['权限隔离'] },
-    { id: 'l11', label: '冰封档案馆 / 日食', tier: 3, domain: 'vis', r: 7, kicker: 'ASSET · AIGC', badge: '实料视频', desc: '冰封档案馆开场与日食夜曲短片（可在 05 抽屉直接播放）。', tags: ['720p MP4', '已上线'] },
-    { id: 'l12', label: '暖光雪景关键帧', tier: 3, domain: 'vis', r: 7, kicker: 'ASSET · KEYFRAME', badge: '实料图片', desc: '4 拍连续关键帧叙事展示（可在 05 抽屉逐帧切换）。', tags: ['4 帧序列'] },
-    { id: 'l13', label: '红丝带流光实验', tier: 3, domain: 'vis', r: 7, kicker: 'ASSET · MOTION', badge: '实料视频', desc: '风格化光影与动态质感实验短片。', tags: ['AIGC'] },
-    { id: 'l14', label: '视频号涨粉 70%', tier: 3, domain: 'vis', r: 7, kicker: 'OUTCOME · 用户自述', badge: '自述口径', desc: '公司 To B 视频号接手后一年涨粉 70%（用户自述）。', tags: ['用户自述', '内容增长'] },
-  ],
-
-  edges: [
-    // Center -> Domains
-    ['me', 'd_sys'], ['me', 'd_kb'], ['me', 'd_vis'],
-    // Domains -> Modules
-    ['d_sys', 'm02'], ['d_sys', 'm03'],
-    ['d_kb', 'm01'], ['d_kb', 'm04'],
-    ['d_vis', 'm05'], ['d_vis', 'm06'],
-    // Cross-domain dashed links
-    ['m04', 'm02'], ['m04', 'm01'], ['m03', 'm05'], ['m03', 'm06'], ['m01', 'm05'], ['m02', 'm01'],
-    // Module -> Leaf links
-    ['m01', 'l01'], ['m01', 'l02'],
-    ['m02', 'l03'], ['m02', 'l04'],
-    ['m03', 'l05'], ['m03', 'l06'], ['m03', 'l07'],
-    ['m04', 'l08'], ['m04', 'l09'], ['m04', 'l10'],
-    ['m05', 'l11'], ['m05', 'l12'], ['m05', 'l13'],
-    ['m06', 'l14'],
-  ],
-
-  // 05 AI 动画 / AIGC 实料清单（仅复制自同级 assets/works/）
-  aigcWorks: [
-    {
-      id: 'w01',
-      title: '冰封档案馆开场',
-      meta: '720p 短片 · 氛围开场',
-      type: 'video',
-      poster: 'assets/works/work-01.webp',
-      src: 'assets/works/work-01.mp4',
-      caption: '冷色冰封空间与微光叙事开场，用于测试空间纵深、光影衰减与运镜节奏。',
-    },
-    {
-      id: 'w02',
-      title: '日食夜曲 · 屁屁与水晶卡片',
-      meta: '720p 短片 · 角色互动',
-      type: 'video',
-      poster: 'assets/works/work-02.webp',
-      src: 'assets/works/work-02.mp4',
-      caption: '3D 角色与发光水晶卡片在暗场日食光晕中的互动短片，体现角色材质与氛围灯光控制。',
-    },
-    {
-      id: 'w03',
-      title: '暖光雪景 · 屁屁吃鸡腿',
-      meta: '4 拍关键帧序列',
-      type: 'frames',
-      frames: [
-        { src: 'assets/works/work-03-f155.webp', label: '第 1 拍 · 入镜' },
-        { src: 'assets/works/work-03-f195.webp', label: '第 2 拍 · 靠近' },
-        { src: 'assets/works/work-03-f230.webp', label: '第 3 拍 · 动作' },
-        { src: 'assets/works/work-03-f265.webp', label: '第 4 拍 · 收尾' },
+      "id": "d_vis",
+      "label": "产品研究",
+      "tier": 1,
+      "domain": "vis",
+      "r": 15,
+      "kicker": "产品研究",
+      "badge": "技术市场",
+      "desc": "从外观线索追到配方变量，再交给技术同事做对照。",
+      "tags": [
+        "产品研究"
       ],
-      caption: '暖光雪景下的 4 拍关键帧连贯分镜，点击下方缩略图可逐帧切换查看表情与光线衔接。',
+      "short": "产品研究",
+      "paperLabel": "产品研究",
+      "meta": "产品研究",
+      "status": "项目",
+      "detailTitle": "产品研究"
     },
     {
-      id: 'w04',
-      title: '红丝带流光实验',
-      meta: '720p 短片 · 质感实验',
-      type: 'video',
-      poster: 'assets/works/work-04.webp',
-      src: 'assets/works/work-04.mp4',
-      caption: '以红丝带轨迹与柔和流光为核心的动态视觉实验，探索高辨识度的品牌转场与片头语言。',
+      "id": "m01",
+      "idx": "↗",
+      "paperLabel": "公开网站",
+      "label": "公开网站",
+      "short": "公开网站",
+      "meta": "公开网站",
+      "status": "公开网站",
+      "statusType": "live",
+      "tier": 2,
+      "domain": "core",
+      "r": 13.5,
+      "kicker": "公开网站",
+      "badge": "技术市场",
+      "url": "https://ceramide.modistobio.com/",
+      "desc": "我把神经酰胺 NP 功效报告整理为可按浓度和时间查阅的网页。",
+      "tags": [
+        "公开网站"
+      ],
+      "detailTitle": "公开网站"
     },
+    {
+      "id": "m02",
+      "idx": "01",
+      "paperLabel": "原料工作台",
+      "label": "原料工作台",
+      "detailTitle": "原料工作台",
+      "short": "原料工作台",
+      "meta": "原料工作台",
+      "status": "项目",
+      "statusType": "draft",
+      "tier": 2,
+      "domain": "sys",
+      "r": 13.5,
+      "kicker": "原料工作台",
+      "badge": "技术市场",
+      "desc": "我主导搭建内部知识库，让同事能从成分名找到产品，核对版本并打包资料。",
+      "tags": [
+        "原料工作台"
+      ]
+    },
+    {
+      "id": "m05",
+      "idx": "02",
+      "paperLabel": "珠光水",
+      "label": "珠光水",
+      "short": "珠光水",
+      "meta": "珠光水",
+      "status": "项目",
+      "statusType": "media",
+      "tier": 2,
+      "domain": "vis",
+      "r": 13.5,
+      "kicker": "珠光水",
+      "badge": "技术市场",
+      "desc": "我把市售成分线索和专利对照整理成路线图，指导打样并建立配方评价体系。",
+      "tags": [
+        "珠光水"
+      ],
+      "detailTitle": "珠光水"
+    },
+    {
+      "id": "m04",
+      "idx": "03",
+      "paperLabel": "AI 与 Skill",
+      "label": "AI 与 Skill",
+      "short": "AI 与 Skill",
+      "meta": "AI 与 Skill",
+      "status": "项目",
+      "statusType": "draft",
+      "tier": 2,
+      "domain": "core",
+      "r": 13.5,
+      "kicker": "AI 与 Skill",
+      "badge": "技术市场",
+      "desc": "我把品牌研究的取证、归类和结题方法写进可重复使用的 Skill。",
+      "tags": [
+        "AI 与 Skill"
+      ],
+      "detailTitle": "AI 与 Skill"
+    },
+    {
+      "id": "m03",
+      "idx": "04",
+      "paperLabel": "自媒体工作台",
+      "label": "自媒体工作台",
+      "short": "自媒体工作台",
+      "meta": "自媒体工作台",
+      "status": "项目",
+      "statusType": "draft",
+      "tier": 2,
+      "domain": "sys",
+      "r": 13.5,
+      "kicker": "自媒体工作台",
+      "badge": "个人项目",
+      "desc": "我为个人创作搭建工作台，让素材、审片意见和双平台草稿跟着版本走。",
+      "tags": [
+        "自媒体工作台"
+      ],
+      "detailTitle": "自媒体工作台"
+    },
+    {
+      "id": "l01",
+      "label": "原料功效转译",
+      "tier": 3,
+      "domain": "core",
+      "r": 7,
+      "kicker": "SKILL · TRANSLATION",
+      "badge": "能力节点",
+      "desc": "将文献与原料资料翻译成客户和市场能听懂的表达。",
+      "tags": [
+        "药学/生科",
+        "商业提案"
+      ]
+    },
+    {
+      "id": "l02",
+      "label": "互动网页制作",
+      "tier": 3,
+      "domain": "core",
+      "r": 7,
+      "kicker": "PROOF · LIVE",
+      "badge": "实料",
+      "desc": "在神经酰胺网站上，可以按指标和浓度查数据。",
+      "tags": [
+        "可点击",
+        "实料"
+      ]
+    },
+    {
+      "id": "l03",
+      "label": "供应商资料整理",
+      "tier": 3,
+      "domain": "sys",
+      "r": 7,
+      "kicker": "SCALE",
+      "badge": "已核实",
+      "desc": "我整理了 12 家供应商的约 1.09 万份档案。只读资料换版时，业务备注单独保留。",
+      "tags": [
+        "原料资料"
+      ]
+    },
+    {
+      "id": "l04",
+      "label": "原料资料检索",
+      "tier": 3,
+      "domain": "sys",
+      "r": 7,
+      "kicker": "WORKFLOW · SEARCH",
+      "badge": "能力节点",
+      "desc": "我把文件清洗归类后，同事可以用成分的国际通用名称（INCI）查询。",
+      "tags": [
+        "结构化",
+        "取件"
+      ]
+    },
+    {
+      "id": "l05",
+      "label": "分段预览",
+      "tier": 3,
+      "domain": "sys",
+      "r": 7,
+      "kicker": "MODULE · ASSETS",
+      "badge": "模块",
+      "desc": "我把灵感卡连回原视频，选好片段起止点后放入素材袋。",
+      "tags": [
+        "自媒体"
+      ]
+    },
+    {
+      "id": "l06",
+      "label": "审片与退回",
+      "tier": 3,
+      "domain": "sys",
+      "r": 7,
+      "kicker": "MODULE · REVIEW",
+      "badge": "模块",
+      "desc": "每次审片都保留候选版本，可以退回修改，也可以选定通过的版本。",
+      "tags": [
+        "流程化"
+      ]
+    },
+    {
+      "id": "l07",
+      "label": "发布选版",
+      "tier": 3,
+      "domain": "sys",
+      "r": 7,
+      "kicker": "MODULE · PUBLISH",
+      "badge": "模块",
+      "desc": "发布草稿绑定成片版本和文件指纹，方便核对实际发布的文件。",
+      "tags": [
+        "发布工作台"
+      ]
+    },
+    {
+      "id": "l08",
+      "label": "项目复盘",
+      "tier": 3,
+      "domain": "core",
+      "r": 7,
+      "kicker": "SOURCE · PRIVATE",
+      "badge": "架构层",
+      "desc": "每次做完一个项目，我会记下用过的方法和需要改进的地方。",
+      "tags": [
+        "只展架构"
+      ]
+    },
+    {
+      "id": "l09",
+      "label": "外部知识卡片",
+      "tier": 3,
+      "domain": "core",
+      "r": 7,
+      "kicker": "SOURCE · EXTERNAL",
+      "badge": "架构层",
+      "desc": "我把参考资料的要点和出处记在一起，方便回查。",
+      "tags": [
+        "可追溯"
+      ]
+    },
+    {
+      "id": "l10",
+      "label": "公司资料检索",
+      "tier": 3,
+      "domain": "core",
+      "r": 7,
+      "kicker": "SOURCE · ENTERPRISE",
+      "badge": "架构层",
+      "desc": "我把公司的原料文件与个人笔记分开检索。",
+      "tags": [
+        "权限隔离"
+      ]
+    },
+    {
+      "id": "l11",
+      "label": "市售路线地图",
+      "tier": 3,
+      "domain": "vis",
+      "r": 7,
+      "kicker": "市售路线地图",
+      "badge": "技术市场",
+      "desc": "从公开成分表找共同出现的脂质组合。",
+      "tags": [
+        "市售路线地图"
+      ],
+      "short": "市售路线地图",
+      "paperLabel": "市售路线地图",
+      "meta": "市售路线地图",
+      "status": "项目",
+      "detailTitle": "市售路线地图"
+    },
+    {
+      "id": "l12",
+      "label": "打样对照",
+      "tier": 3,
+      "domain": "vis",
+      "r": 7,
+      "kicker": "打样对照",
+      "badge": "技术市场",
+      "desc": "分开检验组分变化和制备工艺。",
+      "tags": [
+        "打样对照"
+      ],
+      "short": "打样对照",
+      "paperLabel": "打样对照",
+      "meta": "打样对照",
+      "status": "项目",
+      "detailTitle": "打样对照"
+    },
+    {
+      "id": "l13",
+      "label": "珠光评分",
+      "tier": 3,
+      "domain": "vis",
+      "r": 7,
+      "kicker": "珠光评分",
+      "badge": "技术市场",
+      "desc": "把珠光强度、保持和析出分开记录。",
+      "tags": [
+        "珠光评分"
+      ],
+      "short": "珠光评分",
+      "paperLabel": "珠光评分",
+      "meta": "珠光评分",
+      "status": "项目",
+      "detailTitle": "珠光评分"
+    }
   ],
-};
+  "edges": [
+    [
+      "me",
+      "d_sys"
+    ],
+    [
+      "me",
+      "d_kb"
+    ],
+    [
+      "me",
+      "d_vis"
+    ],
+    [
+      "d_sys",
+      "m02"
+    ],
+    [
+      "d_sys",
+      "m03"
+    ],
+    [
+      "d_kb",
+      "m01"
+    ],
+    [
+      "d_kb",
+      "m04"
+    ],
+    [
+      "d_vis",
+      "m05"
+    ],
+    [
+      "m04",
+      "m02"
+    ],
+    [
+      "m04",
+      "m01"
+    ],
+    [
+      "m03",
+      "m05"
+    ],
+    [
+      "m01",
+      "m05"
+    ],
+    [
+      "m02",
+      "m01"
+    ],
+    [
+      "m01",
+      "l01"
+    ],
+    [
+      "m01",
+      "l02"
+    ],
+    [
+      "m02",
+      "l03"
+    ],
+    [
+      "m02",
+      "l04"
+    ],
+    [
+      "m03",
+      "l05"
+    ],
+    [
+      "m03",
+      "l06"
+    ],
+    [
+      "m03",
+      "l07"
+    ],
+    [
+      "m04",
+      "l08"
+    ],
+    [
+      "m04",
+      "l09"
+    ],
+    [
+      "m04",
+      "l10"
+    ],
+    [
+      "m05",
+      "l11"
+    ],
+    [
+      "m05",
+      "l12"
+    ],
+    [
+      "m05",
+      "l13"
+    ]
+  ]
+}

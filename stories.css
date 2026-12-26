@@ -1,0 +1,72 @@
+#stories{background:#101216;color:#f9f6ed;--muted:#bdc0c7;--ink:#ffc093;--rule:#ffffff30;font:16px/1.8 system-ui;padding-inline:6vw}
+body[data-theme=light] #stories{background:#f7f5ee;color:#22232a;--muted:#46515b;--ink:#8d4222;--rule:#2223}
+#stories article{max-width:1060px;margin:auto;padding:clamp(95px,9vw,160px) 0;border-bottom:1px solid var(--rule)}
+#stories small{letter-spacing:.11em;font:14px/2 system-ui;color:var(--ink)}
+#stories h2{font:600 clamp(34px,4vw,59px)/1.29 "Songti SC",SimSun,serif;letter-spacing:-.025em;margin:18px 0;text-wrap:balance}
+#stories header p,#stories .essay>p{font-size:clamp(18px,1.55vw,23px);line-height:1.9}
+#stories header{margin-bottom:38px}
+#stories p{color:var(--muted);margin:10px 0}
+#stories a,#stories summary{color:var(--ink);cursor:pointer;text-decoration:none}
+#stories a:hover,#stories summary:hover{text-decoration:underline}
+#stories .essay,#stories .narrative{max-width:720px;margin:54px auto 0}
+#stories details,#stories nav{border-top:1px solid var(--rule);padding:20px 0;margin-top:24px}
+#stories nav{display:flex;justify-content:space-between}
+#stories h3{margin-top:30px;font-size:20px}
+#stories button{font:inherit;color:inherit;background:none;border:none;border-radius:0;cursor:pointer;text-align:left;padding:10px 0}
+#stories .desk{display:grid;place-items:center;padding:4% 7% 0;background:linear-gradient(130deg,#dfd9cb,#807c73);overflow:hidden;margin-bottom:10px}
+.desk>*{grid-area:1/1}
+.desk img{width:100%;box-shadow:0 12px 50px #34261288}
+.desk span{align-self:end;margin-bottom:3%;background:#171715;color:white;padding:12px 24px;z-index:1}
+#diagram-2{display:grid;grid-template-columns:40% 1fr;gap:24px 5%;align-items:center}
+#stories .mini{position:relative;height:445px;background:radial-gradient(ellipse at var(--lamp) 0%,#68594a,#141a23 70%);overflow:hidden;grid-row:span 2}
+#stories .mini .samples{width:228px;height:280px;left:50%;transform:translateX(-50%);top:4%}
+#stories .mini .light{position:absolute;inset:auto 0 14px;width:100%;transform:none;text-align:center;color:white;font:15px/1.6 system-ui}
+.mini .light input{width:60%;display:block;margin:12px auto}
+#stories .mini a{color:#ffcb9e}
+#stories [data-r],#stories [data-note]{display:grid;align-items:center;width:100%;grid-template-columns:23% 1fr auto;border-bottom:1px solid var(--rule)}
+#stories [data-r] :is(em,span){font:14px system-ui;color:var(--muted)}
+#stories [data-r]:is(:hover,[aria-pressed=true]),#stories [data-r][aria-pressed=true] em,#trace b{color:var(--ink)}
+#stories [data-r][aria-pressed=true]{border-color:var(--ink)}
+#trace{min-height:145px}
+#trace div{margin-top:8px;color:var(--muted)}
+#stories .folio{max-width:912px;margin:auto;background:linear-gradient(94deg,#dbd4c2,#faf6e7 4%,#eee9d8);padding:4% 7%;color:#292c30;box-shadow:5px 6px #aea797,10px 12px #766e5d;--rule:#34333133}
+#stories .folio small,#stories .folio p{color:#635c51}
+#stories .folio button{grid-template-columns:25% 1fr;min-height:70px}
+.folio strong{font:600 clamp(20px,2vw,30px)/1.55 SimSun,serif;justify-self:start}
+.folio .added strong{background:linear-gradient(transparent 56%,#fbd8798c 56%,#fbd8798c 92%,transparent)}
+#stories .folio button:is(:hover,[aria-pressed=true]) span,#verdict{color:#9a3924}
+.folio [aria-pressed=true] strong{border-bottom:2px solid #ac4529;transform:rotate(-1deg)}
+#verdict{margin-top:30px;font-size:20px}
+#verdict div{font-size:16px;color:#333435;margin-top:10px}
+#verdict span{display:inline-block;margin-right:18px}
+#cut{display:grid;grid-template-rows:auto min(36vw,385px) auto;gap:12px;background:#202228;padding:20px 4%;color:white}
+#stories #cut small{color:#ffbf90}
+#cut img{width:100%;height:100%;object-fit:contain;min-height:0}
+#cut div{display:grid;place-items:center;text-align:center;font-size:clamp(19px,2.5vw,38px);background:repeating-linear-gradient(0deg,#292c31 0 39px,#373b42 40px)}
+#cut progress{width:100%;accent-color:#faa46e;height:8px}
+#log{margin:20px 0;font-size:18px}
+#stories #controls button{margin-right:20px;color:var(--ink)}
+#stories #controls button:first-child{background:#ffc093;color:#191919;padding:11px 19px}
+@media(max-width:760px){
+#stories{padding-inline:5vw}
+#stories article{padding:78px 0}
+#stories header{margin-bottom:25px}
+#stories .desk{padding:12px 0;display:block;text-align:center}
+.desk span{display:inline-block;margin:10px auto 0}
+#diagram-2{display:block}
+#stories .mini{height:325px;margin-bottom:20px}
+#stories .mini .samples{height:190px;width:157px}
+#stories [data-r]{font-size:15px;grid-template-columns:22% auto 1fr}
+#stories [data-r] em{text-align:right}
+#stories [data-r] :is(em,span),#stories small{font-size:12px}
+#stories .folio{padding:22px 5%;font-size:14px}
+#stories .folio button{grid-template-columns:29% 1fr;min-height:60px}
+#verdict{font-size:17px}
+#verdict span{display:block}
+#cut{grid-template-rows:auto 220px auto}
+#stories #controls button{margin-right:10px;font-size:15px}
+#stories .essay{margin-top:30px}
+}
+#stories .mini{height:492px}
+#stories .mini .light{top:auto}
+@media(max-width:760px){#stories .mini{height:365px}}

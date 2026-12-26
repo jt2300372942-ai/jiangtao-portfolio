@@ -2,9 +2,15 @@
 (() => {
   const { nodes: RAW_NODES, edges: EDGES } = window.PORTFOLIO_DATA;
   const NODES = RAW_NODES.map(n => ({ ...n, x: 0, y: 0, vx: 0, vy: 0 }));
-  const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
-  const adj = Object.fromEntries(NODES.map(n => [n.id, new Set()]));
-  EDGES.forEach(([a, b]) => { adj[a].add(b); adj[b].add(a); });
+  const C = window.CARD_INDEX;
+  // Fixed seeds avoid adding hundreds of bodies to the pairwise paper solver.
+  const specks = C.cards.map((n,i) => {
+    const a = 2.399963 * i, r = 68 + 324 * Math.sqrt((i+.5)/C.cards.length);
+    return { ...n, x:Math.cos(a)*r, y:Math.sin(a)*r, phase:C.phaseOf(n.id), r:1.15+((n.weight??1)-.8)*1.2 };
+  });
+  const byId = Object.fromEntries([...NODES,...specks].map(n => [n.id,n]));
+  const adj = Object.fromEntries(C.related);
+  const relationCount = [...C.related.values()].reduce((sum, ids) => sum + ids.size, 0) / 2;
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -19,7 +25,7 @@
   let dragNode = null;
   let isPanning = false;
   let panStart = { x: 0, y: 0, camX: 0, camY: 0 };
-  let moved = false;
+  let moved = false, pointer = null, tolerance = 4;
   let time = 0;
 
   // Camera state (world space -> screen space around center)
@@ -109,14 +115,16 @@
     };
   }
 
+  let pinId, previousView;
   function activeId() {
-    return dragNode ? dragNode.id : (hoverId || selectedId);
+    return dragNode ? dragNode.id : (selectedId || pinId || hoverId);
   }
 
   function updateHud() {
+    if (document.body.dataset.mode !== '2d') return;
     const aid = activeId();
-    document.getElementById('hud-nodes').textContent = NODES.length;
-    document.getElementById('hud-edges').textContent = EDGES.length;
+    document.getElementById('hud-nodes').textContent = C.all.length;
+    document.getElementById('hud-edges').textContent = relationCount;
     document.getElementById('hud-zoom').textContent = Math.round(cam.zoom * 100) + '%';
 
     const focusEl = document.getElementById('hud-focus');
@@ -232,29 +240,34 @@
   }
 
   function nodeMatchesFilter(n) {
-    return activeFilter === 'all' || n.tier === 0 || n.domain === activeFilter;
+    return C.matches(n,activeFilter);
   }
 
   let frame = 0, visible = false;
   function syncLoop() {
-    const active = visible && !document.hidden && document.body.dataset.mode === '2d';
+    const active = visible && !document.hidden && document.body.dataset.mode === '2d' && document.body.dataset.drawer !== 'open';
     if (active && !frame) frame = requestAnimationFrame(draw);
+    if (visible && !document.hidden && document.body.dataset.mode === '2d' && document.body.dataset.drawer === 'open') {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      draw(false);
+    }
     if (!active && frame) {
       cancelAnimationFrame(frame);
       frame = 0;
     }
   }
 
-  function draw() {
+  function draw(animate = true) {
     time += reducedMotion ? 0 : 0.016;
-    stepPhysics();
+    if (document.body.dataset.drawer !== 'open') stepPhysics();
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
     const P = palette();
     const aid = activeId();
-    const lit = aid ? new Set([aid, ...adj[aid]]) : null;
+    const lit = aid ? C.network(aid) : null;
 
     ctx.save();
     ctx.translate(W / 2, H / 2);
@@ -276,12 +289,38 @@
     });
     ctx.restore();
 
+    if (aid) for (const link of C.projectLinks) {
+      if (link.id !== aid && link.card !== aid) continue;
+      const a = byId[link.id], b = byId[link.card];
+      ctx.strokeStyle = link.applied ? '#04765b' : '#95347f';
+      ctx.lineWidth = 1.6 / cam.zoom;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+    if (aid && byId[aid]?.isBg) {
+      ctx.strokeStyle = P.edgeHot;
+      ctx.lineWidth = 1.5 / cam.zoom;
+      for (const id of adj[aid]) {
+        ctx.beginPath();
+        ctx.moveTo(byId[aid].x,byId[aid].y);
+        ctx.lineTo(byId[id].x,byId[id].y);
+        ctx.stroke();
+      }
+    }
+    for (const n of specks) {
+      const bright = lit ? lit.has(n.id) : nodeMatchesFilter(n);
+      ctx.globalAlpha = bright ? (lit || C.state.filters.size ? 1 : .46) : .07;
+      ctx.fillStyle = C.phases[n.phase][3];
+      ctx.fillRect(n.x-n.r,n.y-n.r,n.r*2,n.r*2);
+      if (bright) drawMarks(n);
+    }
+    ctx.globalAlpha = 1;
+
     // Edges (Quadratic Bezier micro-arcs + flowing light pulses)
     EDGES.forEach(([ai, bi], idx) => {
       const a = byId[ai], b = byId[bi];
       const isCross = (a.tier === 2 && b.tier === 2);
       const hot = aid && (ai === aid || bi === aid);
-      const filterLit = activeFilter === 'all' || (nodeMatchesFilter(a) && nodeMatchesFilter(b));
+      const filterLit = nodeMatchesFilter(a) && nodeMatchesFilter(b);
       const dim = aid ? !hot : !filterLit;
 
       const cp = controlPoint(a, b, idx, isCross);
@@ -372,6 +411,7 @@
         ctx.fill();
       }
 
+      drawMarks(n);
       // Labels
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -380,17 +420,27 @@
         ctx.font = '700 12px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
         ctx.fillText(n.label, n.x, n.y + 0.5);
       } else {
-        const fontSize = n.tier === 3 ? 10 : (n.tier === 2 ? 11.5 : 11);
+        const compact = cam.zoom < .9;
+        if (compact && n.tier === 3 && !isFocus) {
+          n.labelWidth = 0;
+          ctx.restore();
+          return;
+        }
+        const fontSize = compact ? Math.min(18, 11.5/cam.zoom) : n.tier===3 ? 11.5 : 12.5;
         const weight = n.tier === 2 ? 700 : 500;
-        const text = n.idx ? `${n.idx} ${n.short || n.label}` : n.label;
+        const text = compact && n.idx ? n.idx + ' ' + n.paperLabel
+          : n.idx ? `${n.idx} ${n.short || n.label}` : n.label;
         ctx.font = `${weight} ${fontSize}px "PingFang SC","Microsoft YaHei",system-ui,sans-serif`;
 
-        const ly = n.y + n.r + 12.5;
+        n.labelHeight = fontSize + 4;
+        n.labelOffset = n.labelHeight/2 + 5;
+        const ly = n.y + n.r + n.labelOffset;
+        const w = ctx.measureText(text).width + 8;
+        n.labelWidth = w;
         if (isFocus || n.tier <= 2) {
-          const w = ctx.measureText(text).width + 8;
           ctx.fillStyle = P.labelBg;
           ctx.beginPath();
-          ctx.roundRect(n.x - w / 2, ly - 7.5, w, 15, 4);
+          ctx.roundRect(n.x - w / 2, ly - n.labelHeight/2, w, n.labelHeight, 4);
           ctx.fill();
         }
         ctx.fillStyle = (isFocus || n.tier <= 2) ? P.ink : P.muted;
@@ -400,24 +450,77 @@
     });
 
     ctx.restore();
-    frame = requestAnimationFrame(draw);
+    if (animate !== false) frame = requestAnimationFrame(draw);
   }
 
+  function drawMarks(n) {
+    const x = n.x, y = n.y, z = cam.zoom;
+    const r = n.isBg ? 6/z : n.r+3/z;
+    ctx.lineWidth = 1.3/z;
+    if (n.phase && n.phase !== 'collected') {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.phases[n.phase][3];
+      if (n.phase !== 'tested') {
+        ctx.shadowColor = C.phases[n.phase][2];
+        ctx.shadowBlur = 5;
+      }
+    }
+    if (n.phase === 'draft') {
+      ctx.beginPath(); ctx.moveTo(x-r,y); ctx.lineTo(x+r,y);
+      ctx.moveTo(x,y-r); ctx.lineTo(x,y+r); ctx.stroke();
+    }
+    if (n.phase === 'method') {
+      ctx.beginPath();
+      ctx.moveTo(x,y-r); ctx.lineTo(x+r,y); ctx.lineTo(x,y+r); ctx.lineTo(x-r,y);
+      ctx.closePath(); ctx.stroke();
+    }
+    if (n.phase === 'tested' || C.has(n.id,'cited')) {
+      const size = r;
+      ctx.beginPath(); ctx.moveTo(x,y-size); ctx.lineTo(x+size,y+size*.7);
+      ctx.lineTo(x-size,y+size*.7); ctx.closePath(); ctx.stroke();
+    }
+    if (n.phase === 'practice' || C.evidence.has(n.id)) {
+      if (!n.phase) ctx.strokeStyle = '#04765b';
+      ctx.strokeRect(x-r,y-r,2*r,2*r);
+    }
+    if (n.phase && n.phase !== 'collected') ctx.shadowBlur = 0;
+    if (C.has(n.id,'seen') || n.id === selectedId || n.id === pinId) {
+      ctx.strokeStyle = '#2449ae';
+      ctx.beginPath(); ctx.arc(x,y,r+3/z,0,Math.PI*2); ctx.stroke();
+      if (n.id === selectedId || n.id === pinId) {
+        ctx.beginPath(); ctx.arc(x,y,r+6/z,0,Math.PI*2); ctx.stroke();
+      }
+    }
+  }
+
+  const tip = document.getElementById('paper-tip');
   function pick(e) {
     const rect = cv.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const w = screenToWorld(sx, sy);
     let best = null, bestD = Infinity;
+    const pad = e.pointerType === 'mouse' ? 5 : 11;
     NODES.forEach(n => {
-      const d = Math.hypot(w.x - n.x, w.y - n.y);
-      const hit = Math.max(n.r + 10, 18) / Math.max(0.75, cam.zoom);
-      if (d < hit && d < bestD) { best = n; bestD = d; }
+      const dx = Math.abs(w.x - n.x), dy = Math.abs(w.y - n.y);
+      const circle = (Math.hypot(dx, dy) - n.r) * cam.zoom;
+      const label = n.labelWidth ? Math.max(dx - n.labelWidth/2,
+        Math.abs(w.y - n.y - n.r - n.labelOffset) - n.labelHeight/2) * cam.zoom : Infinity;
+      const distance = label <= 0 ? -50 : Math.min(label, circle);
+      if (distance < pad && distance <= bestD) { best = n; bestD = distance; }
     });
+    for (const n of specks) {
+      const d = Math.hypot(w.x-n.x,w.y-n.y)*cam.zoom;
+      if (d < pad+2 && d < bestD) { best = n; bestD = d; }
+    }
     return { node: best, sx, sy, wx: w.x, wy: w.y };
   }
 
   cv.addEventListener('pointerdown', e => {
+    tip.hidden = true;
+    if (!e.isPrimary || e.button !== 0) { moved = true; return; }
+    pointer = e.pointerId;
+    tolerance = e.pointerType === 'mouse' ? 4 : 9;
     const p = pick(e);
     moved = false;
     if (p.node) {
@@ -435,9 +538,11 @@
   });
 
   cv.addEventListener('pointermove', e => {
+    if (pointer !== null && pointer !== e.pointerId) return;
     const p = pick(e);
     if (dragNode) {
-      if (Math.hypot(p.sx - panStart.x, p.sy - panStart.y) > 4) moved = true;
+      if (Math.hypot(p.sx - panStart.x, p.sy - panStart.y) > tolerance) moved = true;
+      if (!moved) return;
       dragNode.x = p.wx;
       dragNode.y = p.wy;
       return;
@@ -445,12 +550,19 @@
     if (isPanning) {
       const dx = p.sx - panStart.x;
       const dy = p.sy - panStart.y;
-      if (Math.hypot(dx, dy) > 4) moved = true;
+      if (Math.hypot(dx, dy) > tolerance) moved = true;
+      if (!moved) return;
       cam.tx = panStart.camX - dx / cam.zoom;
       cam.ty = panStart.camY - dy / cam.zoom;
       return;
     }
     const nextHover = p.node ? p.node.id : null;
+    tip.hidden = !p.node;
+    if (p.node) {
+      tip.textContent = C.tooltip(p.node);
+      tip.style.left = Math.max(0,Math.min(W-270,p.sx+12))+'px';
+      tip.style.top = (p.sy+14)+'px';
+    }
     if (nextHover !== hoverId) {
       hoverId = nextHover;
       cv.classList.toggle('hovering', !!hoverId);
@@ -459,13 +571,24 @@
     }
   });
 
-  cv.addEventListener('pointerup', () => {
+  cv.addEventListener('lostpointercapture', e => {
+    if (pointer !== e.pointerId) return;
+    pointer = dragNode = null;
+    isPanning = false;
+    cv.classList.remove('dragging');
+  });
+
+  cv.addEventListener('pointerup', e => {
+    if (pointer !== e.pointerId) return;
+    pointer = null;
+    const p = pick(e);
+    if (Math.hypot(p.sx - panStart.x, p.sy - panStart.y) > tolerance) moved = true;
     if (dragNode) {
       const clicked = !moved ? dragNode.id : null;
       dragNode = null;
       cv.classList.remove('dragging');
       if (clicked) {
-        selectNode(clicked, true);
+        selectNode(clicked, false);
       }
       updateHud();
       return;
@@ -482,6 +605,7 @@
   });
 
   cv.addEventListener('pointerleave', () => {
+    tip.hidden = true;
     if (!dragNode && !isPanning && hoverId) {
       hoverId = null;
       cv.classList.remove('hovering');
@@ -510,6 +634,7 @@
   }
 
   function selectNode(id, doZoom = true) {
+    hoverId = null;
     selectedId = id;
     if (id && doZoom) focusNode(id, 1.18);
     updateHud();
@@ -521,7 +646,13 @@
     updateHud();
   }
 
+  let overview;
   function setFilter(filter) {
+    hoverId = null;
+    if (filter === 'all' && overview) {
+      Object.assign(cam,overview);
+      overview = null;
+    }
     activeFilter = filter;
     updateHud();
   }
@@ -552,6 +683,26 @@
     selectNode,
     setHover,
     setFilter,
+    locate(id) {
+      pinId = id;
+      hoverId = null;
+      if (id && byId[id]) {
+        previousView = {...cam};
+        cam.tx = cam.x = byId[id].x;
+        cam.ty = cam.y = byId[id].y;
+        cam.tzoom = cam.zoom = 1.65;
+      } else if (previousView) {
+        Object.assign(cam,previousView);
+        previousView = null;
+      }
+      updateHud();
+    },
+    focusDomain(domain) {
+      if (domain === 'all') return;
+      if (!overview) overview = {tx:cam.tx,ty:cam.ty,tzoom:cam.tzoom};
+      const n = byId[{sys:'d_sys',core:'d_kb',vis:'d_vis'}[domain]];
+      cam.tx = n.x; cam.ty = n.y; cam.tzoom = W < 520 ? .85 : 1.22;
+    },
     resetView,
     jolt,
     zoomBy,
@@ -566,7 +717,8 @@
         syncLoop();
       }, { threshold: [0, .001] }).observe(wrap);
       document.addEventListener('visibilitychange', syncLoop);
-      new MutationObserver(syncLoop).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+      window.addEventListener('cards:change', syncLoop);
+      new MutationObserver(syncLoop).observe(document.body, { attributes: true, attributeFilter: ['data-mode', 'data-drawer'] });
     },
   };
 })();
