@@ -6,7 +6,26 @@
   <title>江涛作品集 · 产品研究与工作台</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2309090B'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23F4F3EF'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css?v=ui2" />
-<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="stories.css"><link rel="stylesheet" href="film.css"><style>@media(min-width:801px){#film .film-line{grid-template-columns:1fr 24% 16%}}#exit{position:fixed;left:14px;bottom:14px;z-index:20000;background:#10171dee;color:white;padding:10px 17px;border:1px solid #7791a1;border-radius:40px;font:13px sans-serif}</style></head>
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="stories.css"><link rel="stylesheet" href="film.css">
+<style>
+  @media(min-width:801px){#film .film-line{grid-template-columns:1fr 24% 16%}}
+  #exit {display:flex;align-items:center;min-height:44px;color:var(--ink);margin-right:auto}
+  #exit:hover {text-decoration:underline;text-underline-offset:5px}
+  #brand-home {margin-right:26px;min-height:44px}
+  #hero {min-height:500px}
+  #exhibit .mast .word {letter-spacing:.06em}
+  #topbar .top-nav .nav-link {display:inline-flex;align-items:center;min-height:40px}
+  #topbar .top-nav .nav-mode-btn {border:0;padding:0;text-decoration:underline;text-underline-offset:4px}
+  #hero:has(#atlas-toggle[aria-expanded=true]) :is(#hero-overlay,#btn-restore-hero) {visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+  @media(prefers-reduced-motion:reduce){#hero :is(#hero-overlay,#btn-restore-hero) {transition:none!important}}
+  #hero:has(#atlas-toggle[aria-expanded=true]) #hero-overlay * {pointer-events:none!important}
+  @media(max-width:620px){
+    #brand-home,#exit .long {display:none}
+    #topbar {padding:0 12px}
+    #topbar .top-nav {gap:clamp(7px,3vw,17px)}
+    #topbar .nav-link {font-size:clamp(12px,3.35vw,14px);letter-spacing:0}
+  }
+</style></head>
 <body data-theme="dark" data-mode="3d">
   <!-- Minimal Architectural Topbar -->
   <header class="topbar" id="topbar">
@@ -14,6 +33,7 @@
       <span class="brand-dot" aria-hidden="true"></span>
       <span class="brand-title">江涛</span>
     </a>
+    <a href="/jiangtao-portfolio/#return" id="exit" class="nav-link" aria-label="返回冰屋主线">←&nbsp;<span class="long">返回</span>冰屋<span class="long">主线</span></a>
 
     <nav class="top-nav" aria-label="主导航">
       <button class="nav-link" type="button" id="nav-explore" data-nav="explore">星海</button>
@@ -265,5 +285,5 @@
       });
     })();
   </script>
-<script src="stories.js"></script><script src="studio.js"></script><script src="film.js"></script><a href="./" id="exit">← 返回主线</a><script>if(/^#s[0-6]$/.test(sessionStorage.originScene))document.querySelector('#exit').href='./'+sessionStorage.originScene</script></body>
+<script src="stories.js"></script><script src="studio.js"></script><script src="film.js"></script></body>
 </html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识星图 · 文字版</title>
+<style>body{margin:0 auto;max-width:720px;background:#111925;color:#e2edff;font:16px/1.75 system-ui;padding:0 6vw 48px}a{color:#cbe1ff}#exit{position:sticky;display:block;top:0;padding:20px 0;background:#111925}h1{margin:18px 0 0}p{margin:8px 0 20px;color:#bfd0e8}section{border-top:1px solid #536376;margin:28px 0}details{margin:14px 0}summary{cursor:pointer}</style></head>
+<body><a id="exit" href="/jiangtao-portfolio/#return">← 返回主线</a><main><h1>知识星图 · 文字版</h1><p id="summary"></p><div id="topics"></div></main>
+<script src="/jiangtao-portfolio/data.js"></script><script src="/jiangtao-portfolio/constellation.js"></script><script>
+const {nodes}=window.PORTFOLIO_DATA,meta=window.OBSIDIAN_CONSTELLATION.meta
+document.querySelector('#summary').textContent=meta.totalNodes+' 张脱敏卡片 · '+meta.totalLinks+' 条关联。展开下方主题，查看公开的项目与方法。'
+function add(parent,tag,text){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+for(const domain of nodes.filter(x=>x.tier===1)){
+ const s=add(document.querySelector('#topics'),'section','')
+ add(s,'h2',domain.label);add(s,'p',domain.desc)
+ for(const item of nodes.filter(x=>x.tier>1&&x.domain===domain.domain)){
+ const d=add(s,'details','');add(d,'summary',item.label);add(d,'p',item.desc||item.tags?.join(' · ')||item.badge)
+ }
+}
+</script></body></html>

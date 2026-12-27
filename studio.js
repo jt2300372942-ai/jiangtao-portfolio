@@ -163,7 +163,7 @@ mountLight($('.mini'))
 function show(n){
  current=n;focus=-1
  root.className='scene s'+n
- root.innerHTML=`<div class=mast><a href="#hero" class=word><b>✴</b> JIANG TAO</a><a href="#hero">星海</a><a href="#works">作品</a><a href="#film">视频</a><a href="#about">关于</a></div><div class=marks aria-hidden=true></div>`
+ root.innerHTML=`<div class=mast><a href="/jiangtao-portfolio/#return" class=word aria-label="返回冰屋主线">← 冰屋</a><a href="#hero">星海</a><a href="#works">作品</a><a href="#film">视频</a><a href="#about">关于</a></div><div class=marks aria-hidden=true></div>`
  if(!n)cover()
  else if(n===1)flow()
  else if(n===2)pearl()

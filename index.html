@@ -1,14 +1,80 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ANOTHER ME — 江涛作品集</title><link rel=icon href="assets/pipi-core.png"><link rel=stylesheet href="snow.css">
-<body><main>
-<canvas id="space"></canvas>
-<div id="winter"><canvas id="range"></canvas><div id="ice"><div id="dome"></div><i></i><i></i><i></i><div id="door"></div></div></div>
-<div class="art" id="gem"><div></div><img src="assets/pipi-core.png" alt="屁屁"></div>
-<div class="art" id="ring"><b></b></div>
-<div class="art" id="files"><i></i><i></i><img src="lab/wb02-overview.png" alt="脱敏工作台"></div>
-<div class="art" id="movie"></div>
-<div class="art" id="drop"><i></i></div>
-<article></article>
-<header><a href="#s0">江涛　<span>药学硕士 · 原料产品经理</span></a><nav><button id="list">直接看项目</button><button id="cv">纸面简历 ↗</button></nav></header>
-<footer><span id="step"></span><button id="next">向下滚动　↓</button><div id="dots"></div></footer>
-</main><dialog><button id="close">返回主线　×</button><section></section></dialog>
-<script src="snow.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#c9ced9" />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.js" as="fetch" crossorigin />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.wasm" as="fetch" crossorigin />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_wasm_wrapper.js" as="fetch" crossorigin />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_decoder.wasm" as="fetch" crossorigin />
+    <style>body{margin:0}#ice-boot{z-index:19;pointer-events:none;color:#263753;background:radial-gradient(at 55% 35%,#c5ccd6 0,#0000 82%),linear-gradient(170deg,#acb5c1,#b5bdc8 59%,#949eae);position:fixed;inset:0}#ice-boot .seal{text-align:center;position:absolute;top:42%;left:50%;transform:translate(-50%,-50%)}#ice-boot svg{width:clamp(92px,15vh,136px);margin:0 auto 22px;display:block;overflow:visible}#ice-boot .glint{filter:drop-shadow(0 0 4px #fff);animation:2.6s ease-in-out infinite shimmer}@keyframes shimmer{0%,to{opacity:.3;transform:translateY(2px)}50%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){#ice-boot .glint{animation:none}}@media (max-height:440px){#ice-boot .seal{top:33%}#ice-boot svg{width:80px;margin-bottom:12px}}#ice-recovery{z-index:30;color:#203049;text-align:center;background:#e1e6ef;padding:18vh 16px 16px;font:15px/1.7 system-ui,sans-serif;display:none;position:fixed;inset:0;overflow:auto}#ice-recovery h1{letter-spacing:-.04em;font:900 26px/1.2 Arial,sans-serif}#ice-recovery a{color:inherit;text-underline-offset:4px;padding:10px;text-decoration:underline;display:inline-block}#ice-recovery .retry{color:#fff;background:#243851;padding:10px 24px;text-decoration:none}html.boot-error #ice-recovery{display:block}</style>
+    <script>
+      // Catch a failed module request even before the body has been parsed.
+      function failedEntry(event) {
+        if ((event.target instanceof HTMLScriptElement && event.target.type === 'module') ||
+            (event instanceof ErrorEvent && event.filename && event.filename.startsWith(location.origin + '/jiangtao-portfolio/assets/index-'))) {
+          document.documentElement.classList.add('boot-error')
+        }
+      }
+      window.addEventListener('error',failedEntry,true)
+      window.addEventListener('ice-mounted',()=>{
+        window.removeEventListener('error',failedEntry,true)
+        document.getElementById('ice-recovery')?.remove()
+        document.documentElement.classList.remove('boot-error')
+      },{once:true})
+      // Both fallback screens keep their contents until the local server responds.
+      document.addEventListener('click',async event=>{
+        const retry=event.target.closest?.('[data-ice-retry]')
+        if(!retry)return
+        event.preventDefault()
+        if(retry.getAttribute('aria-busy')==='true')return
+        retry.setAttribute('aria-busy','true')
+        const message=document.getElementById(retry.getAttribute('aria-describedby'))
+        message.textContent='正在确认网站连接…'
+        const controller=new AbortController()
+        const timer=setTimeout(()=>controller.abort(),3000)
+        try {
+          if(!navigator.onLine)throw Error()
+          const urls=[location.pathname,document.querySelector('script[type=module]').src]
+          const checks=await Promise.all(urls.map(url=>fetch(url,{method:'HEAD',cache:'no-store',signal:controller.signal})))
+          if(!checks.every(r=>r.ok)||!navigator.onLine)throw Error()
+          location.reload()
+        } catch {
+          message.textContent='连接尚未恢复，当前页面已保留。请稍后重试。'
+          retry.removeAttribute('aria-busy')
+        } finally { clearTimeout(timer) }
+      })
+    </script>
+    <noscript><style>#ice-recovery{display:block}</style></noscript>
+    <title>ANOTHER ME · 江涛</title>
+    <script type="module" crossorigin src="/jiangtao-portfolio/assets/index-DZ3BQJm2.js"></script>
+    <link rel="stylesheet" crossorigin href="/jiangtao-portfolio/assets/index-BneFU5_W.css">
+  </head>
+  <body>
+    <section id="ice-recovery" role="alert">
+      <h1>ANOTHER ME</h1>
+      <p>冰屋没有载入。请确认本机预览已连接，再试一次。</p>
+      <p><a class="retry" data-ice-retry aria-describedby="entry-retry" href="./">重新载入</a></p>
+      <div role="status" id="entry-retry"></div>
+      <nav aria-label="直接阅读">
+        <a href="/jiangtao-portfolio/knowledge.html">知识星图文字版</a>
+        <a href="/jiangtao-portfolio/films.html#film">视频目录</a>
+        <a href="/jiangtao-portfolio/archive.html#works">作品档案夹</a>
+      </nav>
+    </section>
+    <div id="ice-boot" aria-hidden="true">
+      <div class="seal">
+        <svg viewBox="0 0 120 78" fill="none" stroke="#53647c" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="60" cy="67" rx="57" ry="6" opacity=".28" stroke-dasharray="1 4"/>
+          <path d="M13 65Q10 44 21 31M24 28Q34 17 45 16M71 18Q83 21 90 34M12 52Q39 57 69 52M14 41Q39 46 72 42M23 29Q42 33 65 30M27 55V66M47 56V67M22 43L20 53M40 45V54M58 45L59 53M31 31L28 42M49 32L48 43M36 20L33 29M13 65Q35 70 68 66"/>
+          <path d="M67 66V54Q67 39 80 39L95 41Q107 43 107 57V66L84 69ZM84 69V56Q84 41 95 41M68 51L83 54M74 41L88 44M90 68V57C90 43 101 44 101 57V66"/>
+          <g stroke="white" stroke-width="1.35" class="glint">
+            <path d="M48 10L65 9L69 18L46 19ZM68 24L84 22L90 33L71 35ZM81 8H89M85 4V12"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div id="app"></div>
+  </body>
+</html>
