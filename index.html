@@ -31,7 +31,7 @@
         if(retry.getAttribute('aria-busy')==='true')return
         retry.setAttribute('aria-busy','true')
         const message=document.getElementById(retry.getAttribute('aria-describedby'))
-        message.textContent='正在确认网站连接…'
+        message.textContent='正在确认网络连接…'
         const controller=new AbortController()
         const timer=setTimeout(()=>controller.abort(),3000)
         try {
@@ -48,19 +48,19 @@
     </script>
     <noscript><style>#ice-recovery{display:block}</style></noscript>
     <title>ANOTHER ME · 江涛</title>
-    <script type="module" crossorigin src="/jiangtao-portfolio/assets/index-DZ3BQJm2.js"></script>
-    <link rel="stylesheet" crossorigin href="/jiangtao-portfolio/assets/index-BneFU5_W.css">
+    <script type="module" crossorigin src="./assets/index-TNtmX-c8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BnOZsBWV.css">
   </head>
   <body>
     <section id="ice-recovery" role="alert">
       <h1>ANOTHER ME</h1>
-      <p>冰屋没有载入。请确认本机预览已连接，再试一次。</p>
+      <p>冰屋没有载入。请确认网站已连接，再试一次。</p>
       <p><a class="retry" data-ice-retry aria-describedby="entry-retry" href="./">重新载入</a></p>
       <div role="status" id="entry-retry"></div>
       <nav aria-label="直接阅读">
-        <a href="/jiangtao-portfolio/knowledge.html">知识星图文字版</a>
-        <a href="/jiangtao-portfolio/films.html#film">视频目录</a>
-        <a href="/jiangtao-portfolio/archive.html#works">作品档案夹</a>
+        <a href="knowledge.html">知识星图</a>
+        <a href="films.html">视频目录</a>
+        
       </nav>
     </section>
     <div id="ice-boot" aria-hidden="true">
@@ -75,6 +75,7 @@
         </svg>
       </div>
     </div>
-    <div id="app"></div>
+    <div id="app"></div>
+
   </body>
 </html>
