@@ -67,8 +67,8 @@ import {
   z as De,
 } from "./three-557da1b8b4.js";
 import { n as L, t as Oe } from "./animation-BZVPcu9T.js";
-import { i as ke, n as R, r as Ae, t as je } from "./index-76d86cb48008.js?perf=46321";
-import {Finale} from "../finale-76d86cb48008.js?perf=46319";const OrbitGroup=a,OrbitPlane=s,OrbitMesh=l,OrbitLight=h;var Me = class {
+import { i as ke, n as R, r as Ae, t as je } from "./index-76d86cb48008.js?collect=1230";
+import {Finale} from "../finale-76d86cb48008.js?collect=1230";const OrbitGroup=a,OrbitPlane=s,OrbitMesh=l,OrbitLight=h;var Me = class {
   renderer;
   progress;
   draco = new be()

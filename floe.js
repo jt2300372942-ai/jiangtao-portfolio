@@ -1,7 +1,7 @@
 (()=>{
 'use strict'
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-const labels=['多智能体协作','原料工作台','产品研究与交互可视化','屁屁的 AI 工作室','谦语千讯','知识星图']
+const labels=['多智能体协作','原料工作台','产品研究与交互可视化','屁屁的 AI 工作室','谦语千讯','我的收集']
 if(document.getElementById('app')){
   const nav=document.createElement('nav')
   nav.className='floe-map'

@@ -11,7 +11,7 @@ const names = [
   "珠光研究",
   "屁屁放映室",
   "下一部作品",
-  "知识星图",
+  "我的收集",
   "关于我",
 ];
 const copy = [
@@ -153,7 +153,7 @@ export class Finale {
     window.addEventListener("pageshow",this.visibility);
     const nav=this.nav=document.createElement("div");
     nav.className="orbit-nav";
-    nav.innerHTML='<button>知识星图 ↗</button><button class="toggle" aria-pressed="false">暂停</button>';
+    nav.innerHTML='<button>我的收集 ↗</button><button class="toggle" aria-pressed="false">暂停</button>';
     ui.append(nav);
     nav.firstChild.onclick=()=>this.open(6);
     this.toggle=nav.lastChild;
