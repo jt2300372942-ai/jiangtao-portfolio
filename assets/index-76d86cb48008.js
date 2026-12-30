@@ -4,7 +4,7 @@ const __vite__mapDeps = (
   m = __vite__mapDeps,
   d = m.f ||
     (m.f = [
-      "./Experience-76d86cb48008.js",
+      "./Experience-76d86cb48008.js?perf=46321",
       "./three-557da1b8b4.js",
       "./animation-BZVPcu9T.js",
     ]),
@@ -4948,7 +4948,34 @@ function Ro(e) {
     n.innerHTML = m.join(``);
   }
 }
+function cacheAtlasArt(board) {
+  if (!matchMedia('(max-width:699px)').matches || navigator.connection?.saveData) return
+  const targets = [...board.querySelectorAll('svg.instrument')]
+  const vv=window.visualViewport
+  const refresh=()=>{
+    for(const svg of targets) {
+      const img=svg.querySelector(':scope > image.art-cache')
+      if(img?.dataset.ok) svg.classList.toggle('cached-art',innerWidth<700 && (vv?.scale||1)*devicePixelRatio*svg.getBoundingClientRect().width<=880)
+    }
+  }
+  for(const n of [2,3]) {
+    const svg=targets[n]
+    if(!svg)continue
+    const img=document.createElementNS('http://www.w3.org/2000/svg','image')
+    img.setAttribute('class','art-cache')
+    img.setAttribute('x','-10');img.setAttribute('y','-12')
+    img.setAttribute('width','240');img.setAttribute('height','202')
+    img.addEventListener('load',()=>{img.dataset.ok='1';if(svg.isConnected)refresh()},{once:true})
+    img.setAttribute('href','gallery/frames/atlas-'+n+'.png')
+    svg.append(img)
+  }
+  window.addEventListener('resize',refresh)
+  vv?.addEventListener('resize',refresh)
+  return ()=>{window.removeEventListener('resize',refresh);vv?.removeEventListener('resize',refresh)}
+}
 function zo(e) {
+  const dropArt=e.dataset.plan==='atlas' && cacheAtlasArt(e)
+
   let t = Array.from(e.querySelectorAll(`[data-path]`)),
     n = e.dataset.plan,
     r = e.querySelector(`.plan-pages`),
@@ -4959,6 +4986,7 @@ function zo(e) {
   });
   (a.observe(e),
     (e.release = () => {
+      if(dropArt)dropArt();
       (i.disconnect(), a.disconnect());
     }),
     (e.restore = (i) => {
@@ -5028,7 +5056,7 @@ function Uo(e, t) {
 
  </section>
  <section data-section data-part="routes" class="route-notes">
- ${e(3, `珠光水研究`, `转动光源，看光带怎么走`, `配方里的片状结构会反射光线。换个角度，反光的位置也会变。我把市售样品和专利里的制备方法按脂肪醇、脂肪酸和磷脂分成三组，整理成讲解资料，再对照技术部的 26 组打样记录，分别看亮度和析出。`, t(`light`))}
+ ${e("3.1", `珠光水研究`, `转动光源，看光带怎么走`, `配方里的片状结构会反射光线。换个角度，反光的位置也会变。我把市售样品和专利里的制备方法按脂肪醇、脂肪酸和磷脂分成三组，整理成讲解资料，再对照技术部的 26 组打样记录，分别看亮度和析出。`, t(`light`))}
  <details class="np-more"><summary>三条制备路线的参考资料</summary><div class="methods">${Bo.map(([name,ref,note])=>`<div><h4>${name}</h4><small>${ref}</small><p>${note}</p></div>`).join('')}</div></details>
  </section>
  <section class="assessment" data-part="formula" data-section>
@@ -5045,7 +5073,6 @@ function Uo(e, t) {
    <table class="observations"><thead><tr><th scope="col">关注的原料</th><th scope="col">我从打样记录里看到了什么</th><th scope="col">给技术部的下一步建议</th></tr></thead>
    <tbody>${Ho.map(([e, t, n]) => `<tr><th scope="row">${e}</th><td>${t}</td><td>${n}</td></tr>`).join(``)}</tbody></table>
  ${Io(`pearl`)}</details>
- <a data-sky-link class="creator-exit" href="#business">05　看神经酰胺怎么拍成系列短片　↗</a>
  </section></div>`;
 }
 var Wo = (e) => (e > 0 ? `+` : ``) + e.toFixed(2) + `%`,
@@ -5738,8 +5765,7 @@ function ss(e) {
   let t = Math.round(ts[e].size[2]);
   return os(Math.floor(t / 60)) + `:` + os(t % 60);
 }
-var cs = `https://www.xiaohongshu.com/user/profile/63d6ae4000000000260079cc`,
-  ls = (e, t) =>
+var ls = (e, t) =>
     `<a href="${e}" target="_blank" rel="noreferrer noopener">${t} ↗</a>`,
   us = (e) => `gallery/film/` + e + `.webp`,
   ds = `<div class="projection" data-part="screening">
@@ -5751,6 +5777,11 @@ var cs = `https://www.xiaohongshu.com/user/profile/63d6ae4000000000260079cc`,
    ${ns.map(([e, t], n) => `<button type="button" data-film="${n}" aria-label="选看${t}"><span><img alt="" loading="lazy" decoding="async" src="${us(e)}"><time>${ss(e)}</time></span>${as(t)}</button>`).join(``)}
   </div>
 </div>`;
+function releaseFilm(video){
+  if(!video)return;
+  video.pause();video.onerror=null;
+  video.removeAttribute("src");video.load();
+}
 function fs(e) {
   let t = e.querySelector(`.cinemascope`),
     n = e.querySelector(`.film-note`),
@@ -5760,11 +5791,11 @@ function fs(e) {
     if (a !== i) {
       let [s, c, l, u] = ns[a],
         d = ts[s];
-      (t.querySelector(`video`)?.pause(),
+      (releaseFilm(t.querySelector(`video`)),
         (t.innerHTML = `<button type="button" class="play-film" aria-label="播放${c}"><img src="${us(s)}" alt="${c}画面"><i aria-hidden="true"></i><span>播放　${ss(s)}</span></button>`),
         t.classList.toggle(`portrait`, d.size[1] > d.size[0]),
         (t.querySelector(`button`).onclick = () => o()),
-        (n.innerHTML = `<small>${os(a + 1)}　/　${ns.length}　　 ${d.d.replaceAll(`-`, `.`)}</small><h3>${as(c)}</h3><button type="button" class="moment" aria-label="从第${rs[s]}秒看${l}"><time>▶ 00:${os(rs[s])}</time>${l}</button><p>${u}</p><div class="post-links">${ls(d.dy, `抖音原片`)}${`red` in d ? ls(d.red || cs, d.red ? `小红书原片` : `小红书主页`) : ``}</div>`),
+        (n.innerHTML = `<small>${os(a + 1)}　/　${ns.length}　　 ${d.d.replaceAll(`-`, `.`)}</small><h3>${as(c)}</h3><button type="button" class="moment" aria-label="从第${rs[s]}秒看${l}"><time>▶ 00:${os(rs[s])}</time>${l}</button><p>${u}</p><div class="post-links">${ls(d.dy, `抖音原片`)}${d.red ? ls(d.red, `小红书原片`) : ``}</div>`),
         (n.querySelector(`.moment`).onclick = () => {
           let e = t.querySelector(`video`);
           (e ? ((e.currentTime = rs[s]), e.play().catch(() => {})) : o(rs[s]),
@@ -6990,15 +7021,12 @@ function Ts(e, t, n) {
       [r.FRAGMENT_SHADER, t],
     ]) {
       let e = r.createShader(i);
-      if (
-        (r.shaderSource(e, a),
-        r.compileShader(e),
-        !r.getShaderParameter(e, r.COMPILE_STATUS))
-      )
-        throw Error(r.getShaderInfoLog(e));
+      r.shaderSource(e,a);r.compileShader(e);
       (r.attachShader(n, e), r.deleteShader(e));
     }
-    if ((r.linkProgram(n), !r.getProgramParameter(n, r.LINK_STATUS)))
+    r.linkProgram(n);
+    return ()=>{
+    if (!r.getProgramParameter(n, r.LINK_STATUS))
       throw Error(r.getProgramInfoLog(n));
     i.push(() => r.deleteProgram(n));
     let a = [`viewport`, `center`, `spin`, `t`, `span`, `unit`].map((e) =>
@@ -7015,9 +7043,11 @@ function Ts(e, t, n) {
           r.uniform1f(a[5], o)));
     };
   }
-  let o = a(bs, xs),
-    s = a(bs, Ss),
-    c = a(Cs, ws),
+  }
+  const jobs=[a(bs,xs),a(bs,Ss),a(Cs,ws)];
+  let o = jobs[0](),
+    s = jobs[1](),
+    c = jobs[2](),
     l = n ? 896 : 1536,
     u = r.createTexture();
   (r.bindTexture(r.TEXTURE_2D, u),
@@ -7149,13 +7179,14 @@ function Es(e, t) {
 // The interactive hit canvas stays on the UI thread. A worker compiles the sky
 // and draws into its own surface. At most one camera update can be in flight.
 function atlasThread(){
- let sky,film
+ let sky,film,stars
  self.onmessage=({data})=>{
   try{
+   if(data.seed){stars=ys(data.small?25000:61000);return}
    if(data.start){
     film=data.film
     film.addEventListener('webglcontextlost',()=>self.postMessage('failed'))
-    sky=Ts(film,ys(data.small?25000:61000),data.small)
+    sky=Ts(film,stars||ys(data.small?25000:61000),data.small);stars=null
     self.postMessage(sky?'ready':'failed')
    }else{
     const {w,h,size,view,time}=data
@@ -7168,16 +7199,67 @@ function atlasThread(){
   }catch(e){self.postMessage('failed')}
  }
 }
-function threadedSky(canvas,small){
- const layer=canvas.cloneNode(false)
- const film=layer.transferControlToOffscreen()
+const skySeeds=new Map();
+function skyCache(small){
+  if(!skySeeds.has(small))skySeeds.set(small,ys(small?2200:4700));
+  return skySeeds.get(small);
+}
+let seedTask,expireSeed,seedRequested=false
+function startThread(){
  const code=[_s,ys,Ts,atlasThread].map(f=>f.toString()).join('\n')+
    '\nconst gs='+gs.toString()+',bs='+JSON.stringify(bs)+',xs='+JSON.stringify(xs)+',Ss='+JSON.stringify(Ss)+',Cs='+JSON.stringify(Cs)+',ws='+JSON.stringify(ws)+';atlasThread()'
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
  let worker
  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
- const preview=Es(canvas,ys(small?2200:4700))
- let waiting=false,ready=false,painted=false,last,latest,closed=false
+ return worker
+}
+function releaseSeed(){
+ clearTimeout(expireSeed);seedTask?.worker.terminate();seedTask=null
+}
+function prepareSkySurface(){
+ if(seedRequested || document.hidden || location.hash || navigator.connection?.saveData ||
+   (navigator.hardwareConcurrency||4)<6 || (navigator.deviceMemory||8)<6 ||
+   !HTMLCanvasElement.prototype.transferControlToOffscreen || typeof Worker!=='function')return
+ try{
+   const small=matchMedia('(max-width:699px)').matches
+   const layer=document.createElement('canvas');layer.className='galaxy-film';layer.setAttribute('aria-hidden','true')
+   const film=layer.transferControlToOffscreen()
+   const worker=startThread()
+   const item=seedTask={worker,layer,small,ready:false}
+   seedRequested=true
+   worker.onmessage=({data})=>{
+     if(seedTask!==item)return
+     if(data==='ready')item.ready=true
+     if(data==='failed')releaseSeed()
+   }
+   worker.onerror=()=>{if(seedTask===item)releaseSeed()}
+   worker.postMessage({start:true,small,film},[film])
+   expireSeed=setTimeout(releaseSeed,60000)
+ }catch{releaseSeed()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseSeed()})
+function prepareThread(){
+ if(seedRequested||document.hidden||!HTMLCanvasElement.prototype.transferControlToOffscreen||typeof Worker!=='function')return
+ seedRequested=true
+ try{
+   const small=matchMedia('(max-width:699px)').matches
+   const worker=startThread();seedTask={small,worker}
+   worker.onerror=()=>{if(seedTask?.worker===worker)releaseSeed()}
+   worker.postMessage({seed:true,small})
+   expireSeed=setTimeout(releaseSeed,30000)
+ }catch{releaseSeed()}
+}
+window.addEventListener('pagehide',releaseSeed)
+function threadedSky(canvas,small){
+ const warm=seedTask?.small===small && seedTask?.layer ? seedTask : null
+ const layer=warm?.layer || canvas.cloneNode(false)
+ const film=warm?null:layer.transferControlToOffscreen()
+ let worker;
+ if(seedTask?.small===small){
+   worker=seedTask.worker;seedTask=null;clearTimeout(expireSeed)
+ }else{releaseSeed();worker=startThread()}
+ const preview=Es(canvas,skyCache(small))
+ let previewPainted=false,waiting=false,ready=!!warm?.ready,painted=false,last,latest,closed=false
  layer.style.pointerEvents='none'
  layer.style.opacity='0'
  layer.style.transition=matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'opacity .24s ease-out'
@@ -7210,11 +7292,11 @@ function threadedSky(canvas,small){
   flush()
  }
  worker.onerror=stop
- worker.postMessage({start:true,small,film},[film])
+ if(!warm)worker.postMessage({start:true,small,film},[film])
  return {mode:'thread',canvas,
    draw(e,w,h,size,time){
     last=[e,w,h,size,time]
-    if(!painted)preview.draw(...last)
+    if(!painted&&(closed||!previewPainted||performance.now()-previewPainted>90)){preview.draw(...last);previewPainted=performance.now()}
     if(closed)return
     latest={view:{cx:e.cx,cy:e.cy,span:e.span,rotation:e.rotation},w,h,size,time}
     flush()
@@ -7224,7 +7306,7 @@ function threadedSky(canvas,small){
 }
 function Ds(e, t = !1) {
   let n = e.querySelector(`canvas`),
-    r = innerWidth < 700,
+    r = matchMedia('(max-width:699px)').matches,
     i;
   try {
     if(!t && typeof Worker==='function' && HTMLCanvasElement.prototype.transferControlToOffscreen){
@@ -7534,13 +7616,19 @@ function zs(e, t) {
           `px)`));
     }
   }
+  let costMs=0,moveUntil=performance.now()+1700
+  const owner=e.closest('dialog')
+  const interactive=()=>{moveUntil=performance.now()+760}
+  owner?.addEventListener('scroll',interactive,{passive:true})
+  owner?.addEventListener('pointerdown',interactive,{passive:true})
   function fe(e) {
     if (((m = 0), _ || document.hidden || !v)) return;
     if (!n.isConnected) {
       xe.dispose();
       return;
     }
-    let t = i.mode === `canvas` ? 42 : 1e3 / (innerWidth < 700 ? 38 : 57);
+    const moving=e<moveUntil && costMs<10
+    let t = i.mode === `canvas` ? 42 : 1e3 / (moving ? (innerWidth<700 ? 60 : 90) : (innerWidth < 700 ? 38 : 57));
     if (e - p < t - 1.75 && !T && !w && p > 0) {
       D();
       return;
@@ -7558,7 +7646,10 @@ function zs(e, t) {
     for (let e of [`yaw`, `pitch`, `zoom`])
       ((x[e] += (S[e] - x[e]) * (c.matches || T ? 1 : 1 - Math.exp(-r * 11.5))),
         Math.abs(S[e] - x[e]) > 3e-4 && (o = !0));
-    (de(), (!w || o || Math.abs(te) > 5e-4 || T) && D());
+    const work=performance.now()
+    de()
+    costMs=costMs*.8+(performance.now()-work)*.2
+    if(!w || o || Math.abs(te)>5e-4 || T)D()
   }
   function O(e) {
     let t = r.getBoundingClientRect();
@@ -7773,6 +7864,8 @@ function zs(e, t) {
       _ ||
         ((_ = !0),
         cancelAnimationFrame(m),
+        owner?.removeEventListener('scroll',interactive),
+        owner?.removeEventListener('pointerdown',interactive),
         ye.disconnect(),
         j.disconnect(),
         document.removeEventListener(`visibilitychange`, M),
@@ -7780,24 +7873,34 @@ function zs(e, t) {
         i.dispose());
     },
   };
-  return (j.observe(n), ye.observe(n), le(), xe);
+  return (j.observe(n), ye.observe(n), xe);
+}
+const atlasTab = fragment => fragment === 'atlas-ai' ? 3 : fragment === 'atlas-creator' ? 1 : null;
+function showAtlasTab(book, fragment, origin) {
+  const tab = atlasTab(fragment) ?? (origin === 5 ? 1 : origin === 2 ? 3 : null);
+  if (tab === null) return;
+  book.querySelector('[data-use="' + tab + '"]')?.click();
+  book.querySelector('.use-tabs')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  const article = book.querySelector('.use-pages section:not([hidden])');
+  if (article && article.getBoundingClientRect().bottom > innerHeight)
+    book.querySelector('.use-tabs')?.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 var Bs = {
-    m01: `study-site`,
-    m02: `materials`,
-    m03: `study-studio`,
-    m04: `study-skill`,
-    m05: `study-routes`,
-    l01: `study-site`,
-    l02: `study-site`,
-    l03: `materials`,
-    l04: `study-search`,
-    l05: `study-select`,
-    l06: `study-review`,
-    l07: `study-publish`,
-    l11: `study-routes`,
-    l12: `study-formula`,
-    l13: `study-formula`,
+    m01: ["study-site", "看 NP 功效网站"],
+    m02: ["materials", "看原料与配方工作台"],
+    m03: ["study-studio", "看自媒体工作台"],
+    m04: ["study-skill", "看品牌调研 Skill"],
+    m05: ["study-routes", "看珠光水研究"],
+    l01: ["study-query", "对照不同时间的读数"],
+    l02: ["study-query", "试查 NP 功效曲线"],
+    l03: ["study-project", "看换版时如何保留备注"],
+    l04: ["study-search", "试用正文检索"],
+    l05: ["study-select", "挑选素材，组合选题"],
+    l06: ["study-review", "看审片记录"],
+    l07: ["study-publish", "看双平台发布流程"],
+    l11: ["study-routes", "看三条制备路线"],
+    l12: ["study-formula", "看打样建议"],
+    l13: ["study-formula", "看珠光评分表"],
   },
   Vs = {
     m05: `我用市售案例和专利整理出三条珠光路线。技术部的打样另做评分表，把亮度和析出情况分开记。`,
@@ -7828,8 +7931,9 @@ var Bs = {
       `<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>`,
     ),
   ].join(``),
-  Ws = (e, t = Ms(e)) =>
-    `<button data-card="${e}" aria-label="查看卡片 ${Ms(e)}">${t}</button>`,
+  cardLabel = e => e === $.selected ? Ms(e) : Ms(e) + " · " + String(e + 1).padStart(3,"0"),
+  Ws = (e, t = cardLabel(e)) =>
+    `<button data-card="${e}" aria-label="查看卡片 ${cardLabel(e)}">${t}</button>`,
   Gs = (e) => e.map((e, t) => `<option value="${t}">${e}</option>`).join(``),
   Ks = `<div class="milky" id="sky">
  <header class="milky-type"><small>06　 /　 个人知识体系</small><h2>知识星图</h2>
@@ -7844,15 +7948,15 @@ var Bs = {
 <button type="button" aria-pressed="false" data-use="3">与 AI 协作</button>
 </nav>
  <div class="use-pages" aria-live="polite">
-<section><h3>同事能取到新版，换版才算完成</h3><p>同事在原料工作台反馈缺件，产品名和缺件说明一起回到整理端。我核对型号、补上新版，再从员工端下载一遍。这样定下来的复验步骤，以后每次换版都用得上。</p><a data-sky-link href="#study-flow">试一次补件和换版　↗</a> <a data-sky-link href="#business">看原料怎么拍成短片　↗</a></section>
-<section hidden><h3>把上一部的审片意见，带进下一部</h3><p>假如下一部片子里，屁屁又想抢鸡腿，我可以让它一上来就扑过去，也可以让它盯着鸡腿多等半拍。我想和 AI 试试这两版，看看多出来的半拍能不能让观众猜到它在打什么主意。</p><a data-sky-link href="#study-select">回选片台，挑两段素材　↗</a> <a data-sky-link href="#direction">读导演手记　↗</a></section>
-<section hidden><h3>一个总分会遮住什么</h3><p>珠光再亮，也不能抵掉明显的析出。我给 26 组配方分项打分，把亮度和析出分别记下来。现在遇到要做比较的事，我会先想清楚，哪些问题会被一个总分盖住。</p><a data-sky-link href="#study-formula">看珠光评分和打样建议　↗</a> <a data-sky-link href="#study-site">查 NP 功效数据　↗</a></section>
+<section><h3>同事能取到新版，换版才算完成</h3><p>同事在原料工作台反馈缺件，产品名和缺件说明一起回到整理端。我核对型号、补上新版，再从员工端下载一遍。这样定下来的复验步骤，以后每次换版都用得上。</p><a data-sky-link href="#study-flow">试一次补件和换版　↗</a></section>
+<section hidden><h3>把上一部的审片意见，带进下一部</h3><p>假如下一部片子里，屁屁又想抢鸡腿，我可以让它一上来就扑过去，也可以让它盯着鸡腿多等半拍。我想和 AI 试试这两版，看看多出来的半拍能不能让观众猜到它在打什么主意。</p><a data-sky-link href="#study-making">看我怎么调整屁屁抬眼的时机　↗</a></section>
+<section hidden><h3>一个总分会遮住什么</h3><p>珠光再亮，也不能抵掉明显的析出。我给 26 组配方分项打分，把亮度和析出分别记下来。现在遇到要做比较的事，我会先想清楚，哪些问题会被一个总分盖住。</p><a data-sky-link href="#study-formula">看珠光评分和打样建议　↗</a></section>
 <section hidden class="joint-note"><h3>同样的积累，另一颗大脑</h3><p>我一直把 AI 当成另一个我。</p><p>我希望自己这些年读过的书、学到的知识、做过的项目，甚至走过的弯路，都能成为我们共同的积累。</p><p>人的思维难免会受到自身经历的局限。我很好奇，当另一颗大脑拥有了和我一样的知识与经验，再结合它所拥有的海量知识，我们能够碰撞出多少我一个人想不到的可能。</p><p>这也是我一直在搭建个人知识体系的原因。</p><a data-sky-link href="#about">读「关于我」　↗</a></section>
 </div>
  <div class="star-focus" aria-live="polite" hidden></div></div>
  </div>`,
   qs = `<div class="atlas-index">
- <details id="browse"><summary>查找星图里的卡片<small></small></summary><div class="recorded" role="group" aria-label="有实践记录的卡片"><span>有实践记录</span>${Ns.map((e) => Ws(e)).join(``)}</div><div class="sky-filters"><select id="domain" aria-label="按领域筛选"><option value="">全部领域</option>${Gs($.groups)}</select><select id="phase" aria-label="按实践阶段筛选"><option value="">所有阶段</option>${Gs(js)}</select><label><input type="checkbox" id="high">重点笔记</label><button id="clear">重置筛选</button></div><p class="match-note" aria-live="polite"></p><div class="sky-list"></div><button id="more">显示更多</button></details>
+ <details id="browse"><summary>查找星图里的卡片<small></small></summary><div class="recorded" role="group" aria-label="已实际应用的卡片"><span>实际应用</span>${Ns.map((e) => Ws(e)).join(``)}</div><div class="sky-filters"><select id="domain" aria-label="按领域筛选"><option value="">全部领域</option>${Gs($.groups)}</select><select id="phase" aria-label="按实践阶段筛选"><option value="">所有阶段</option>${Gs(js)}</select><label><input type="checkbox" id="high">重点笔记</label><button id="clear">重置筛选</button></div><p class="match-note" aria-live="polite"></p><div class="sky-list"></div><button id="more">显示更多</button></details>
  <details id="themes"><summary>按主题找作品</summary><div class="sky-topics"></div><div class="sky-notes"></div></details></div>`;
 function Js(e) {
   let use = 0;
@@ -7920,7 +8024,7 @@ function Js(e) {
       `<small>${js[i]}</small>` +
       (o
         ? `<h3>全脸和眼下，我分开画了两张图</h3><p>调研卡里留着白皮书第 29 页。回看原题才发现，54% 问的是全脸，27% 问的是眼下。我把这次核对写进了调研 Skill，画图前先核对调查原题和对象。</p><a data-sky-link data-hpr-figure href="#study-skill">看提案第 2 页的两组图表　↗</a>`
-        : `<h3>${$.groups[e].replace(`AI与Codex`, `AI 与 Codex`)}</h3><p>${a.length ? `关联笔记　${[...new Set(a.map((idx) => $.dots[idx][0]))].map((n) => $.groups[n] + " " + a.filter((idx) => $.dots[idx][0] === n).length + " 张").join("　")}` : `独立笔记　·　暂无关联`}</p>`) +
+        : `<h3>${cardLabel(r).replace(`AI与Codex`, `AI 与 Codex`)}</h3><p>${a.length ? `关联笔记　${[...new Set(a.map((idx) => $.dots[idx][0]))].map((n) => $.groups[n] + " " + a.filter((idx) => $.dots[idx][0] === n).length + " 张").join("　")}` : `独立笔记　·　暂无关联`}</p>`) +
       (a.length
         ? `<div class="near-stars"><span>关联 ${a.length}</span>${a
             .slice(0, 9)
@@ -7959,18 +8063,20 @@ function Js(e) {
       (u = !1),
       (t(`.match-note`).textContent = s.checked||a.value||o.value ? `筛选结果　${l.length} 张` : ""),
       (t(`#browse summary small`).textContent = ""),
-      (t(`.sky-list`).innerHTML =
-        l
+      (t(".recorded").style.display = s.checked || a.value || o.value ? "none" : ""));
+    const visibleCards = s.checked || a.value || o.value ? l : l.filter(id => !Ns.includes(id));
+    ((t(`.sky-list`).innerHTML =
+        visibleCards
           .slice(0, i)
           .map((e) => {
             let [t, n, r] = $.dots[e];
             return Ws(
               e,
-              `<em>✧</em><span>${Ms(e)}<small>${js[r]}</small></span>`,
+              `<em>✧</em><span>${cardLabel(e)}<small>${js[r]}</small></span>`,
             );
           })
           .join(``) || `<p>没有符合条件的卡片，可以调整领域或使用阶段。</p>`),
-      (t(`#more`).hidden = i >= l.length),
+      (t(`#more`).hidden = i >= visibleCards.length),
       m());
   }
   function v() {
@@ -7985,7 +8091,7 @@ function Js(e) {
         .filter((e) => e.domain === c && !e.id.startsWith(`d_`))
         .map(
           (e) =>
-            `<details data-theme-note="${e.id}"><summary>${e.label}</summary><p>${Vs[e.id] ?? e.desc}</p>${Bs[e.id] ? `<a data-sky-link href="#${Bs[e.id]}">看相关作品　↗</a>` : ``}</details>`,
+            `<details data-theme-note="${e.id}"><summary>${e.label}</summary><p>${Vs[e.id] ?? e.desc}</p>${Bs[e.id] ? `<a data-sky-link href="#${Bs[e.id][0]}">${Bs[e.id][1]}　↗</a>` : ``}</details>`,
         )
         .join(``)));
   }
@@ -8655,7 +8761,7 @@ var lc = cc(`pipi-sweeper-v07`, `屁屁大战扫地机器人`, [
  <figcaption>按需分工　 /　 调研、制图、审稿</figcaption>
 </figure>`,
   fc = `<ol class="lit-band" aria-label="知识实践的五个阶段">${[`已收录`, `试写`, `引用或测试`, `融入方法`, `实际应用`].map((e, t) => `<li><i></i><span>${e}</span><b>${$.dots.filter((e) => e[2] === t).length}</b></li>`).join(``)}</ol>`,
-  pc = `<div class="timeline" data-part="journey"><h3>从 ChatGPT 到 Orca</h3><p class="trial-lead">起初，我请 AI 帮我改一段话。后来，我们一起搭了个原料工作台，约有 20 位同事用过。</p><ol><li><div><small>起步</small><b>ChatGPT · GPT-3.5</b></div><div><p>查资料、改讲稿，一句一句推敲。</p></div></li><li><div><small>读研时</small><b>Cherry Studio</b></div><div><p>同一段原文交给几个模型，看看谁漏了重点，谁写进了原文没有的内容。</p></div></li><li><div><small>后来</small><b>Codex</b></div><div><p>把审稿经验写成 Skill，让 AI 画图前先查原题、单位和出处。</p></div></li><li><div><small>手动调度</small><b>多个大模型</b></div><div><p>我开始同时操作几个模型。批量整理资料看性价比，复杂问题看推理能力，写代码、做设计就按各自的强项分工。</p></div></li><li><div><small>现在</small><b>Orca</b></div><div><p>我把分工放进 Orca。谁查资料、谁复核、哪一步等我拍板，都在同一项任务里。</p></div></li></ol><a data-sky-link href="#atlas">为什么我把 AI 当成另一个我　↗</a></div>`;
+  pc = `<div class="timeline" data-part="journey"><h3>从 ChatGPT 到 Orca</h3><p class="trial-lead">起初，我请 AI 帮我改一段话。现在，我让不同的模型分头查资料、做图、审稿。</p><ol><li><div><small>起步</small><b>ChatGPT · GPT-3.5</b></div><div><p>查资料、改讲稿，一句一句推敲。</p></div></li><li><div><small>读研时</small><b>Cherry Studio</b></div><div><p>同一段原文交给几个模型，看看谁漏了重点，谁写进了原文没有的内容。</p></div></li><li><div><small>后来</small><b>Codex</b></div><div><p>把审稿经验写成 Skill，让 AI 画图前先查原题、单位和出处。</p></div></li><li><div><small>手动调度</small><b>多个大模型</b></div><div><p>我开始同时操作几个模型。批量整理资料看性价比，复杂问题看推理能力，写代码、做设计就按各自的强项分工。</p></div></li><li><div><small>现在</small><b>Orca</b></div><div><p>我把分工放进 Orca。谁查资料、谁复核、哪一步等我拍板，都在同一项任务里。</p></div></li></ol><a data-sky-link href="#atlas-ai">为什么我把 AI 当成另一个我　↗</a></div>`;
 function mc(e, t, n, r) {
   return `<header class="spread-top"><div><small>${e}　/　${t}</small><h2>${n}</h2></div><p>${r}</p></header>`;
 }
@@ -8690,7 +8796,7 @@ function hc({
  ${n(`试用工作台　·　找资料、补缺件、换版本`, a + `<section data-section><h3>搜到两个版本，哪一份能打包？</h3>` + r(`search`) + `</section><section data-section><h3>补交一份新版说明书</h3><p>试着改一条产品备注，走完补件、复核和换版，再回到取件清单看这条备注。</p><div data-part="flow"></div></section>`)}
  </div>`,
     5: `<div class="essay screening direction">
- ${mc(`04`, `导演手记　 /　 屁屁的 AI 工作室`, `我给屁屁拍电影`, `我给家里的小狗屁屁拍动画。跑进游戏世界、跟扫地机器人打架、开着花盆去太空，它最惦记的还是一只鸡腿。我从分镜开始设计这些笑点，也负责把成片带到抖音和小红书。`)}
+ ${mc(`04`, `C 端　 /　 导演手记`, `我给屁屁拍电影`, `我给家里的小狗屁屁拍动画。跑进游戏世界、跟扫地机器人打架、开着花盆去太空，它最惦记的还是一只鸡腿。我从分镜开始设计这些笑点，也负责把成片带到抖音和小红书。`)}
  <nav class="audience"><a data-study-link href="#screening">13 部短片 ↓</a><a data-study-link href="#study-making">AI 制作 ↓</a><a data-study-link href="#study-studio">自媒体工作台 ↓</a><a data-study-link href="#study-creator">双平台运营 ↓</a></nav>
  ${ds}
  <div data-part="making">
@@ -8707,7 +8813,7 @@ function hc({
  <section class="splice" data-section data-part="select">
  ${mc(`04.3`, `灵感缝合`, `把几段素材拼成一个新选题`, `从我发过的三部短片里挑两段或三段。每种组合，我都试写了一个新故事。`)}
  <div data-splice></div></section>
- ${t(`我的选片台连着知识库`, `<p>最近，我在重新梳理几个工作台之间的联系。以前拆过的镜头，我把运镜、光线和节奏记在 Obsidian 里。现在，这些笔记同步到了自媒体工作台，选片时就能对着原片看。</p><p>拍完以后，经验又往回走。比如「开头有点慢」，这条批注留在第一版上。我写回知识库的，是下次和 AI 一起写分镜时用得上的问题——主角动起来之前，为什么要让观众等这半拍？</p><a data-sky-link href="#atlas">看这条经验怎么用到下一部片子　↗</a>`, `connect`)}
+ ${t(`我的选片台连着知识库`, `<p>最近，我在重新梳理几个工作台之间的联系。以前拆过的镜头，我把运镜、光线和节奏记在 Obsidian 里。现在，这些笔记同步到了自媒体工作台，选片时就能对着原片看。</p><p>拍完以后，经验又往回走。比如「开头有点慢」，这条批注留在第一版上。我写回知识库的，是下次和 AI 一起写分镜时用得上的问题——主角动起来之前，为什么要让观众等这半拍？</p><a data-sky-link href="#atlas-creator">看这条经验怎么用到下一部片子　↗</a>`, `connect`)}
  <div data-part="publish">
  ${Io(`studio`)}
 </div>
@@ -8816,6 +8922,7 @@ var wc = {
   Tc = (e) => (Object.hasOwn(wc, e) ? wc[e] : -1),
   Ec = { 0: oc, 8: qo, 9: Jo };
 function Dc(e) {
+  e.querySelectorAll('.projection video').forEach(releaseFilm);
   (e.querySelector(`.star-case`)?.release?.(),
     e.querySelector(`.agents-art`)?.release?.(),
     e.querySelectorAll(`[data-plan]`).forEach((e) => e.release?.()));
@@ -9034,7 +9141,7 @@ var Mc = `modulepreload`,
     `<button class="snow-row"><small aria-hidden="true"></small><span> </span> <i aria-hidden="true"> </i> <!></button>`,
   ),
   Kc = Fr(
-    `<section class="error-screen snow-edition" aria-label="作品集 · 阅读版"><div class="paper-cover"><header><!> <h1>江涛　 /　 药学硕士 · 化妆品原料研究</h1></header> <div class="plate-caption"><p>如果另一个我，拥有我积累的知识与经验，<br/>他能做到什么？</p></div></div> <div class="snow-index"><div class="snow-pages"><div class="index-id"><span>精选作品</span><span>01 — 06</span></div> <!> <div class="paper-last"><button>关于我</button> <button>履历</button> <a href="films.html">企业视频</a> <button>目录</button></div> <div class="paper-retry"><span>三维场景暂不可用</span> <button data-ice-retry="" aria-describedby="scene-retry">重新载入</button></div> <div role="status" id="scene-retry"></div></div></div></section>`,
+    `<section class="error-screen snow-edition" aria-label="作品集 · 阅读版"><div class="paper-cover"><header><!> <h1>江涛　 /　 药学硕士 · 化妆品原料研究</h1></header> <div class="plate-caption"><p>如果另一个我，拥有我积累的知识与经验，<br/>他能做到什么？</p></div></div> <div class="snow-index"><div class="snow-pages"><div class="index-id"><span>精选作品</span><span>01 — 06</span></div> <!> <div class="paper-last"><button>关于我</button> <button>个人履历</button> <a href="films.html">公司视频目录</a> <button>目录</button></div> <div class="paper-retry"><span>三维场景暂不可用</span> <button data-ice-retry="" aria-describedby="scene-retry">重新载入</button></div> <div role="status" id="scene-retry"></div></div></div></section>`,
   ),
   qc = Fr(`<i></i> `, 1),
   Jc = Fr(
@@ -9107,11 +9214,11 @@ function Yc(e, t) {
     history.replaceState({ ...history.state, restoreArticle: t }, ``);
     let n = e.hash.slice(1),
       r = n === "screening" ? n : n.startsWith(`study-`) ? n.slice(6) : ``,
-      a = r ? Tc(r) : g.indexOf(n);
+      a = r ? Tc(r) : atlasTab(n) !== null ? 7 : g.indexOf(n);
     if (a < 2) return;
     E(a, !1, r);
     let o = e.getAttribute(`data-film-cue`);
-    (a === 7 && [2,5].includes(t.id) && m.querySelector(t.id === 5 ? `[data-use="1"]` : `[data-use="3"]`)?.click(),
+    (a === 7 && showAtlasTab(m, n, t.id),
       a === 5 && o !== null && m.querySelector(`.projection`)?.cue?.(o));
     let s = e.hasAttribute(`data-hpr-figure`) && r === `skill`;
     (s && ne(),
@@ -9122,13 +9229,23 @@ function Yc(e, t) {
       ),
       I(v, t.id === 7 ? `返回星图` : t.id === a ? `回到上文` : `返回上篇`, !0));
   }
+  // Only a direct main -> dialog entry can dismiss before asynchronous history traversal.
+  // Nested articles, restoration and hash routes stay on the existing history path.
+  function backToPrevious(){
+    const item=history.state;
+    if(item?.rootDialog && !item.menu && !item.fromArticle && !V(_) && i.open){
+      i.close()
+      if(V(c)&&!V(u))a?.setDetail(false)
+    }
+    history.back()
+  }
   function ie() {
     T
       ? (te = !0)
       : history.state?.iceChild
-        ? ((T = !0), history.back())
+        ? ((T = !0), backToPrevious())
         : w === `films`
-          ? (location.href = `films.html#creator`)
+          ? (location.href = `films.html`)
           : w === `sky`
             ? (location.href = `knowledge.html?restore`)
             : V(_) && V(f) !== null
@@ -9157,7 +9274,7 @@ function Yc(e, t) {
           ``,
         ),
         history.pushState(
-          { iceChild: !0, menu: e !== 0 && V(f) === 0 },
+          { iceChild: !0, menu: e !== 0 && V(f) === 0, rootDialog: !i.open && V(f)===null && !location.hash && !w },
           ``,
           `#` + g[e],
         )),
@@ -9176,14 +9293,15 @@ function Yc(e, t) {
       I(f, e, !0),
       V(c) && !V(u) && a?.setDetail(!0),
       i.open || i.showModal(),
+      (!n&&!history.state?.menuFocus&&i.contains(document.activeElement)&&document.activeElement!==i.querySelector('button'))&&i.querySelector('button')?.focus({preventScroll:true}),
+      i.scrollTop && (i.scrollTop=0),
       r || Oc(m, e, ee, n),
-      (i.scrollTop = 0),
-      (
+      (history.state?.menuFocus && e===0 || !i.contains(document.activeElement)) && (
         (e === 0 && history.state?.menuFocus
           ? m.querySelector(history.state.menuFocus)
           : null) || i.querySelector(`button`)
       )?.focus({ preventScroll: !0 }),
-      e === 0 && (i.scrollTop = history.state?.menuTop || 0),
+      e === 0 && history.state?.menuTop && (i.scrollTop = history.state.menuTop),
       n && kc(m, n));
   }
   function se() {
@@ -9206,7 +9324,7 @@ function Yc(e, t) {
           }),
       I(f, null),
       I(ae, !1),
-      V(c) && !V(u) && a?.setDetail(!1));
+      V(c) && !V(u) && a?.detailOpen && a.setDetail(!1));
   }
   function ce(e) {
     let t = e || document.activeElement,
@@ -9412,11 +9530,11 @@ function Yc(e, t) {
     let n = e === "screening" ? e : e.startsWith(`study-`) ? e.slice(6) : ``,
       a =
         e === `atlas-themes` ? `themes` : e === `atlas-browse` ? `browse` : ``,
-      o = a || e === `atlas-ai` ? 7 : n ? Tc(n) : g.indexOf(e);
+      o = a || atlasTab(e) !== null ? 7 : n ? Tc(n) : g.indexOf(e);
     if (
       (e &&
         o >= 0 &&
-        (V(f) !== o || n !== V(_)) &&
+        (V(f) !== o || n !== V(_) || atlasTab(e) !== null) &&
         (!history.state?.iceChild &&
           o >= 2 &&
           o < 2 + wa.length &&
@@ -9426,9 +9544,7 @@ function Yc(e, t) {
             behavior: `instant`,
           }),
         E(o, !0, n),
-        o === 7 &&
-          [2,5].includes(history.state?.fromArticle?.id) &&
-          m.querySelector(history.state.fromArticle.id === 5 ? `[data-use="1"]` : `[data-use="3"]`)?.click(),
+        o === 7 && showAtlasTab(m, e, history.state?.fromArticle?.id),
         n === `skill` && history.state?.figure && ne(),
         o === 5 &&
           history.state?.cue &&
@@ -9438,7 +9554,6 @@ function Yc(e, t) {
       let e = m.querySelector(`#` + a);
       e && ((e.open = !0), e.scrollIntoView({ block: `start` }));
     }
-    if (e === "atlas-ai") m.querySelector('[data-use="3"]')?.click();
     !e && (V(f) !== null || i.open) && se();
   }
   function ye() {
@@ -9458,7 +9573,7 @@ function Yc(e, t) {
     let o = new Promise((e) => requestAnimationFrame(() => setTimeout(e, 0)));
     Promise.all([
       Lc(
-        () => import(`./Experience-76d86cb48008.js`),
+        () => import(`./Experience-76d86cb48008.js?perf=46321`),
         __vite__mapDeps([0, 1, 2]),
         import.meta.url,
       ),
@@ -9472,6 +9587,8 @@ function Yc(e, t) {
               journey: r,
               reduced: matchMedia(`(prefers-reduced-motion: reduce)`).matches,
               onProgress: (e) => {
+                if(e>0.18 && !seedRequested && !i.open && matchMedia('(max-width:699px)').matches)prepareSkySurface()
+
                 I(l, Math.max(V(l), Math.min(96, Math.round(e * 96))), !0);
               },
               onReady: () => {
@@ -9486,6 +9603,10 @@ function Yc(e, t) {
                   i.open ? a?.setDetail(!0) : j());
               },
               onState: (e) => {
+                if(e.project>=3 && !e.transition && !seedRequested && !i.open)
+                  prepareThread()
+                if(e.project===4&&!e.transition && !skySeeds.size)
+                  (window.requestIdleCallback||setTimeout)(()=>skyCache(innerWidth<700));
                 document.body.dataset.exhibit=e.chapter==='portfolio' && !e.transition && e.project<5 ? String(e.project+1) : '';
                 I(d, e, !0);
               },

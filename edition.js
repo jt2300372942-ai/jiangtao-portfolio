@@ -34,8 +34,8 @@ export function channelReport(el) {
   }
   const examples=[
     ['work-1','反胶束','拍下油和水混合的过程，让客户直接看到外观变化。'],
-    ['barrier','神经酰胺','把屏障、来源和换季泛红分开讲，每集只回答一个问题。'],
-    ['work-31','陶俑系列','让同一个角色走进不同场景，分别讲修护和防晒。']
+    ['barrier','神经酰胺第一集','把屏障、来源和换季泛红分开讲，每集只回答一个问题。'],
+    ['work-31','陶俑 · 修护','让同一个角色走进不同场景，分别讲修护和防晒。']
   ]
   let month='', order='play'
   el.innerHTML=`<div class="report-stats">
@@ -60,8 +60,7 @@ export function channelReport(el) {
   <section data-part="ranking" class="ranking"><header><h3 aria-live="polite"></h3>
     <div><button data-all>全部月份</button><button data-order="play">按播放</button><button data-order="share">按分享</button></div></header>
     <div class="ranked"></div></section>
-  <a class="creator-exit" href="films.html">进入完整目录，按系列查找　↗</a>
-  <a data-sky-link class="creator-exit" href="#study-query">03　查神经酰胺 NP 功效数据　↗</a>`
+  <a class="creator-exit" href="films.html#library">按系列查找公司视频　↗</a>`
   const render=()=>{
     const list=rows.filter(r=>!month||r.month===month).sort((a,b)=>b[order]-a[order])
     el.querySelector('.ranking h3').textContent=month?month.replace('-','.')+' · '+list.length+' 条作品':'全期前五名'

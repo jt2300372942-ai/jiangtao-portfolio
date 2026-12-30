@@ -100,6 +100,34 @@ function clouds(){
 function track(x){
  return (narrow?.645:.665)-(narrow?.21:.32)*4*(x-.53)**2-.055*sin(8*x+2)
 }
+let snowJob
+function prepareSnow(){
+ if(snowField || snowJob || document.hidden || !window.Worker || !window.OffscreenCanvas)return
+ const source=[
+  'let w,h,narrow,seed=8719,baseTint=[114,161,210],snowField;const sky=new OffscreenCanvas(1,1),cloud=sky.getContext("2d");',
+  'const {sin,cos,sqrt,abs,exp,min,max,floor,PI}=Math;',
+  'const smooth='+smooth.toString()+',random='+random.toString()+';',
+  clouds.toString(),track.toString(),
+  'onmessage=({data})=>{[w,h]=data;narrow=w<760;clouds();postMessage(snowField,[snowField.out.data.buffer,snowField.neutral.buffer]);close()}'
+ ].join('\n')
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+ try{
+   const job=snowJob=new Worker(url)
+   job.onerror=()=>{job.terminate();snowJob=null}
+   job.onmessage=({data})=>{
+     if(!snowField){snowField=data;sky.width=data.out.width;sky.height=data.out.height}
+     job.terminate();snowJob=null
+   }
+   job.postMessage([innerWidth,innerHeight])
+ }catch{}finally{URL.revokeObjectURL(url)}
+}
+addEventListener('pagehide',()=>{snowJob?.terminate();snowJob=null})
+const seenReady=new MutationObserver(()=>{
+ if(!document.querySelector('canvas[data-ready=true]'))return
+ seenReady.disconnect()
+ setTimeout(()=>{(window.requestIdleCallback||setTimeout)(prepareSnow)},1200)
+})
+seenReady.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['data-ready']})
 function layout(){
  seed=8719
  w=innerWidth;h=innerHeight;narrow=w<760
@@ -132,6 +160,7 @@ function layout(){
  figures=particles.filter(p=>p.g>=0);maskDirty=true
 }
 const shade=canvas(),veil=shade.getContext('2d')
+let maskNodes=null,maskBoxes=null
 let maskDirty=true
 function protect(){
  const s=.25
@@ -141,12 +170,23 @@ function protect(){
  veil.clearRect(0,0,shade.width,shade.height)
  veil.filter='blur('+(narrow?3.5:6)+'px)'
  veil.fillStyle='white'
- for(const e of book.querySelectorAll('p,h1,h2,h3,h4,figcaption,dt,dd,summary,li>a,.kicker,.choices-list,.agents-art canvas')){
-  const r=e.getBoundingClientRect()
-  if(!r.width||r.bottom<-50||r.top>h+50)continue
-  const pad=narrow?11:23
-  veil.globalAlpha=e.tagName==='CANVAS'?.48:1
-  veil.fillRect((r.left-pad)*s,(r.top-pad*.6)*s,(r.width+pad*2)*s,(r.height+pad*1.2)*s)
+ if(!maskNodes)maskNodes=book.querySelectorAll('p,h1,h2,h3,h4,figcaption,dt,dd,summary,li>a,.kicker,.choices-list,.agents-art canvas')
+ const top=dialog.scrollTop
+ if(!maskBoxes){
+  maskBoxes=[]
+  for(const e of maskNodes){
+   if(e.checkVisibility&&!e.checkVisibility({contentVisibilityAuto:true}))continue
+   const r=e.getBoundingClientRect()
+   if(!r.width)continue
+   maskBoxes.push([r.left,r.top+top,r.width,r.height,e.tagName==='CANVAS'?.48:1])
+  }
+ }
+ const pad=narrow?11:23
+ for(const [x,y,width,height,alpha] of maskBoxes){
+  const local=y-top
+  if(local+height<-50||local>h+50)continue
+  veil.globalAlpha=alpha
+  veil.fillRect((x-pad)*s,(local-pad*.6)*s,(width+pad*2)*s,(height+pad*1.2)*s)
  }
  maskDirty=false
 }
@@ -166,12 +206,14 @@ function bake(){
  for(const p of particles)if(p.g<0)glyph(base,p,p.x,p.y)
  base.globalAlpha=1
 }
-let lastPaint=0
+let lastPaint=0,activeUntil=0,paintMs=0
 let px,py,at=0,force=0,vx=0,vy=0
 function paint(now){
  raf=0
  if(document.hidden||!dialog.open||mode===7)return
- if(now-lastPaint<(maskDirty?15:narrow?41:32)&&now-at>410&&!reduced.matches){raf=requestAnimationFrame(paint);return}
+ const fast=now<activeUntil && paintMs<10
+ if(now-lastPaint<(maskDirty?14:fast?(narrow?15:10):narrow?41:32)&&now-at>410&&!reduced.matches){raf=requestAnimationFrame(paint);return}
+ const work=performance.now()
  lastPaint=now
  if(maskDirty)protect()
  const elapsed=clamp((now-at)/365)
@@ -210,6 +252,7 @@ function paint(now){
  c.globalCompositeOperation='destination-out';c.globalAlpha=.79
  c.drawImage(shade,0,0,w,h)
  c.globalCompositeOperation='source-over';c.globalAlpha=1
+ paintMs=paintMs*.8+(performance.now()-work)*.2
  if(!reduced.matches)raf=requestAnimationFrame(paint)
 }
 function draw(){
@@ -230,12 +273,14 @@ function reset(){
  px=py=undefined;force=0
 }
 function sync(){
- cancelAnimationFrame(raf);raf=0;reset()
+ cancelAnimationFrame(raf);raf=0;reset();maskNodes=null;maskBoxes=null
  if(!dialog.open){wave.remove();figures=[];particles=[];return}
  hide()
- mode=Number(book.dataset.caseId)
+ mode=Number(book.dataset.caseId);activeUntil=performance.now()+1400;paintMs=0
  if(mode===7){wave.remove();particles=[];figures=[];return}
  if(!wave.isConnected)dialog.prepend(wave)
+ if(sync.last===mode && w===innerWidth && h===innerHeight && particles.length){maskDirty=true;draw();return}
+ sync.last=mode
  layout();if(mode!==7)bake();draw()
 }
 function bind(){
@@ -251,9 +296,15 @@ function bind(){
  window.addEventListener('resize',()=>{if(dialog.open)sync()})
  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);raf=0;reset();draw()})
  reduced.addEventListener('change',()=>{reset();draw()})
- const refresh=()=>{maskDirty=true;draw()}
+ const refresh=()=>{maskBoxes=null;maskDirty=true;draw()}
+ book.addEventListener('contentvisibilityautostatechange',refresh,true)
+ book.addEventListener('toggle',refresh,true)
+ book.addEventListener('transitionend',refresh,true)
+ book.addEventListener('animationend',refresh,true)
+ book.addEventListener('load',refresh,true)
  new ResizeObserver(refresh).observe(book)
- dialog.addEventListener('scroll',refresh,{passive:true})
+ new MutationObserver(()=>{maskNodes=null;refresh()}).observe(book,{childList:true,subtree:true})
+ dialog.addEventListener('scroll',()=>{maskDirty=true;activeUntil=performance.now()+760;draw()},{passive:true})
  sync()
 }
 bind()
@@ -270,11 +321,13 @@ bind()
   if(!tab?.offsetWidth||reduced.matches){group.classList.remove('tracked');return}
   const style=getComputedStyle(tab)
   const color=group.matches('.sky-topics')?'#ffdbad':style.getPropertyValue(group.matches('.route-select')?'--tint':'--lit').trim()||'#c4e6ff'
-  group.style.setProperty('--rule-x',tab.offsetLeft+'px')
-  group.style.setProperty('--rule-y',(tab.offsetTop+tab.offsetHeight-1)+'px')
-  group.style.setProperty('--rule-w',tab.offsetWidth+'px')
+  const x=tab.offsetLeft+'px',y=(tab.offsetTop+tab.offsetHeight-1)+'px',width=tab.offsetWidth+'px'
+  const multi=group.firstElementChild.offsetTop!==group.lastElementChild.offsetTop
+  group.style.setProperty('--rule-x',x)
+  group.style.setProperty('--rule-y',y)
+  group.style.setProperty('--rule-w',width)
   group.style.setProperty('--rule-color',color)
-  group.classList.toggle('multirow',group.firstElementChild.offsetTop!==group.lastElementChild.offsetTop)
+  group.classList.toggle('multirow',multi)
   group.classList.add('tracked')
  }
  const sizing=new ResizeObserver(entries=>entries.forEach(({target})=>place(target)))
@@ -286,7 +339,7 @@ bind()
   if(before===next)return
   lastSelection.set(group,next)
   if(!before)sizing.observe(group)
-  place(group)
+  else place(group)
   if(!before||reduced.matches)return
   if(group.matches('.route-select'))reveal(group.closest('.drawing-board')?.querySelector('.plan-pages'))
   if(group.matches('.sky-topics'))reveal(group.parentNode.querySelector('.sky-notes'))

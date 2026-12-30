@@ -67,8 +67,8 @@ import {
   z as De,
 } from "./three-557da1b8b4.js";
 import { n as L, t as Oe } from "./animation-BZVPcu9T.js";
-import { i as ke, n as R, r as Ae, t as je } from "./index-76d86cb48008.js";
-import {Finale} from "../finale-76d86cb48008.js";const OrbitGroup=a,OrbitPlane=s,OrbitMesh=l,OrbitLight=h;var Me = class {
+import { i as ke, n as R, r as Ae, t as je } from "./index-76d86cb48008.js?perf=46321";
+import {Finale} from "../finale-76d86cb48008.js?perf=46319";const OrbitGroup=a,OrbitPlane=s,OrbitMesh=l,OrbitLight=h;var Me = class {
   renderer;
   progress;
   draco = new be()
@@ -174,11 +174,32 @@ import {Finale} from "../finale-76d86cb48008.js";const OrbitGroup=a,OrbitPlane=s
       this.textures.get(i)
     );
   }
+  async skyTexture() {
+    // EXRLoader RGBA16F result, byte planes delta-coded and gzipped offline.
+    if (typeof DecompressionStream === 'function' && new Uint8Array(new Uint16Array([1]).buffer)[0] === 1) {
+      try {
+        const req = await fetch('/jiangtao-portfolio/assets/images/cubes_env.f16.gz')
+        if(!req.ok) throw Error('environment fetch')
+        const bytes = new Uint8Array(await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+        const n = 512*256
+        if (bytes.length !== n*8) throw Error('environment size')
+        const rgba = new Uint8Array(n*8)
+        for (let i=0;i<8;i++) for(let j=0,v=0;j<n;j++) rgba[j*8+i]=v+=bytes[i*n+j]
+        const tex = new re(new Uint16Array(rgba.buffer),512,256,1023,1016)
+        tex.colorSpace='srgb-linear'
+        tex.magFilter=tex.minFilter=p
+        tex.generateMipmaps=tex.flipY=false
+        tex.needsUpdate=true
+        return tex
+      } catch {}
+    }
+    return new te().loadAsync('/jiangtao-portfolio/assets/images/cubes_env.exr')
+  }
   async environment(e) {
     let t = new S(e);
     try {
       let e = this.track(
-        new te().loadAsync(`/jiangtao-portfolio/assets/images/cubes_env.exr`),
+        this.skyTexture(),
       );
       t.compileEquirectangularShader();
       let n = await e;
@@ -191,9 +212,14 @@ import {Finale} from "../finale-76d86cb48008.js";const OrbitGroup=a,OrbitPlane=s
       t.dispose();
     }
   }
+  releaseDecoders(){
+    if(this.released)return;
+    this.released=true;
+    this.draco.dispose();
+    this.ktx.dispose();
+  }
   dispose() {
-    (this.draco.dispose(),
-      this.ktx.dispose(),
+    (this.releaseDecoders(),
       this.geometries.forEach((e) =>
         e.then((e) => e.dispose()).catch(() => {}),
       ),
@@ -2443,7 +2469,7 @@ var G = Math.PI,
 function Y(e, t = 0.68, n = 0.26) {
   let r = [];
   function i(e, n, i = 0, a = 0, o = 0) {
-    let s = e.index ? e.toNonIndexed() : e,
+    let s = e,
       c = new E(n).multiplyScalar(t < 0.4 ? 0.49 : 0.83),
       l = s.attributes.position.count,
       u = new Float32Array(l * 3);
@@ -2453,6 +2479,13 @@ function Y(e, t = 0.68, n = 0.26) {
       s !== e && e.dispose());
   }
   function a() {
+    if(r.some(g=>g.index)&&r.some(g=>!g.index)){
+      for(const g of r)if(!g.index){
+        const count=g.attributes.position.count, a=count>65535?new Uint32Array(count):new Uint16Array(count);
+        for(let k=0;k<count;k++)a[k]=k;
+        g.setIndex(new j(a,1));
+      }
+    }
     let i = ce(r);
     r.forEach((e) => e.dispose());
     let a = new l(
@@ -3337,6 +3370,8 @@ var gt = class {
             let d = new a(),
               f = new l(c, u);
             ((f.name = `project-${n}`), d.add(f));
+            if(n===3)await this.actorReady;
+            await new Promise(done=>setTimeout(done,0));
             let p = ft([0,1,3,2,4,5][n], n === 3 ? this.actor : void 0);
             ((this.exhibits[n] = p),
               d.add(p.root),
@@ -3428,6 +3463,7 @@ var gt = class {
             (t.position.z -= this.depart * 0.96),
             (t.rotation.y -= 0.66 * this.depart)),
           (t.visible = Math.abs(d) < 0.97),
+          (t.matrixWorldAutoUpdate=t.visible),
           t.visible)
         ) {
           let r = this.exhibits[n];
@@ -4899,6 +4935,18 @@ var Ot = class {
     for (let t of e) n.add(new l(r, t));
     return this.prepare(n, this.postCamera, t);
   }
+  ensureChamber(){
+    if(this.chamberLoad)return this.chamberLoad;
+    const assets=this.assets.released?(this.accessAssets=new Me(this.renderer,()=>{})):this.assets;
+    return this.chamberLoad=this.chamber.init(assets,this.renderer).then(()=>{
+      this.accessAssets?.releaseDecoders();
+      if(this.disposed)return
+      this.renderer.domElement.dataset.particleCount=String(this.chamber.sculpture.count);
+      this.dirty=true;
+      return Promise.all([this.prepare(this.chamber.scene,this.chamber.camera),
+        this.preparePasses(this.chamber.sculpture.simulationMaterials)]);
+    });
+  }
   async preparePost() {
     let e = [this.material],
       t = [];
@@ -4926,26 +4974,20 @@ var Ot = class {
         (this.hero.notes.onJump = (e) => this.navigate(R[e])));
       let e = this.hero.init(this.assets, this.options.host);
       this.renderer.setRenderTarget(this.targetA);
+      this.gallery.actorReady=e.then(()=>{if(!this.disposed && this.hero.guide.neutral)this.gallery.actor=it(this.hero.guide.neutral)});
       let t = this.gallery.init(this.assets, this.renderer);
       this.renderer.setRenderTarget(null);
-      let n = this.chamber.init(this.assets, this.renderer),
-        r = [
-          this.preparePost(),
-          e.then(() => this.prepare(this.hero.scene, this.hero.camera)),
-          n.then(() =>
-            Promise.all([
-              this.prepare(this.chamber.scene, this.chamber.camera),
-              this.preparePasses(this.chamber.sculpture.simulationMaterials),
-            ]),
-          ),
-          Promise.all([e, t]).then(() => {
-            let e = this.hero.guide.neutral;
-            return (
-              e && this.gallery.setActor(it(e)),
-              this.prepare(this.gallery.scene, this.gallery.camera)
-            );
-          }),
-        ],
+      const prepareHero=e.then(()=>this.prepare(this.hero.scene,this.hero.camera));
+      const prepGallery=Promise.all([e,t]).then(async ()=>{
+        if(this.disposed)return;
+        await new Promise(done=>setTimeout(done,0));
+        if(this.reduced)return this.prepare(this.gallery.scene,this.gallery.camera);
+        if(this.disposed)return;
+        this.finale=new Finale(this,{Scene:k,Camera:x,Group:OrbitGroup,Mesh:OrbitMesh,Plane:OrbitPlane,Shader:M,Light:OrbitLight,Sun:Te,Box:oe,Vec:O});
+        await new Promise(done=>setTimeout(done,0));
+        if(!this.disposed)return this.finale.prime();
+      });
+      let r=[this.preparePost(),prepareHero,prepGallery,this.reduced?this.ensureChamber():null],
         [i, a, o, s] = await Promise.all([
           this.assets.texture(`frost-datatexture.ktx2`, !1, !0),
           this.assets.texture(`igloo/igloo_scene.ktx2`, !1),
@@ -4954,17 +4996,16 @@ var Ot = class {
         ]);
       if (this.disposed) return;
       for (let e of s) if (e.status === `rejected`) throw e.reason;
-      if(!this.reduced){
-        this.finale=new Finale(this,{Scene:k,Camera:x,Group:OrbitGroup,Mesh:OrbitMesh,Plane:OrbitPlane,Shader:M,Light:OrbitLight,Sun:Te,Box:oe,Vec:O});
-        await this.finale.prime();
-        if(this.disposed)return;
-      }
+      if(this.reduced)await this.ensureChamber();
+      if(this.disposed)return;
+      if(!this.chamberLoad||this.chamber.sculpture)this.assets.releaseDecoders();
       ((this.material.uniforms.uFrost.value = i),
         (this.material.uniforms.uLutHero.value = a),
         (this.material.uniforms.uLutGallery.value = o),
         (this.material.uniforms.uLutHeroSize.value = a.image.width),
         (this.material.uniforms.uLutGallerySize.value = o.image.width),
         this.resize(),
+        this.preroll(),
         (this.scrollTween = L.to(this.scroll, {
           value: 1,
           ease: `none`,
@@ -4980,7 +5021,7 @@ var Ot = class {
         (this.ready = !0),
         (this.renderer.domElement.dataset.ready = `true`),
         (this.renderer.domElement.dataset.particleCount = String(
-          this.chamber.sculpture.count,
+          this.chamber.sculpture?.count??0,
         )),
         this.observeScroll(),
         this.hero.enter(this.reduced),
@@ -5003,8 +5044,22 @@ var Ot = class {
         this.options.onError(e instanceof Error ? e : Error(String(e)));
     }
   }
-  render = () => {
+  syncGuide(n){
+    const state=n<.16&&this.hero.guide.near?'near':'away';
+    if(this.guideState!==state)this.renderer.domElement.dataset.guide=this.guideState=state;
+  }
+  preroll(){
+    const r=this.renderer;
+    r.setRenderTarget(this.targetA);
+    this.hero.camera.position.set(-13.25,18.72,17.85);
+    this.hero.camera.lookAt(0,1.29,0);
+    r.render(this.hero.scene,this.hero.camera);
+    r.setRenderTarget(null);
+    this.composer.render();
+  }
+  render = (stamp) => {
     if (!this.ready || this.disposed || !this.visibility) return;
+    if(this.detailOpen && !this.dirty && performance.now()*.001-this.idleSince>.30)return;
     if(this.handheld && this.frame>12 && !this.dirty && !this.detailOpen && this.lastRender===this.scroll.value &&
        !this.finale?.flight && performance.now()-this.mobileActive>2700 &&
        (this.scroll.value<.001 || (this.gallery.selected!==5 && this.scroll.value<.44)) &&
@@ -5013,7 +5068,7 @@ var Ot = class {
     let e = performance.now() / 1e3;
     if (
       (this.detailOpen &&
-        e - this.idleSince > 1.1 &&
+        e - this.idleSince > 0.30 &&
         !this.dirty &&
         this.lastRender === this.scroll.value) ||
       (this.reduced &&
@@ -5022,9 +5077,12 @@ var Ot = class {
         this.frame > 2) ||
       (!this.dirty &&
         !this.reduced &&
-        e - this.lastTime < (this.low ? 1 / 32 : 1 / 65))
+        (stamp-this.lastStamp)/1000 < (this.low || (this.frame>12 && !this.finale?.flight && !this.finale?.onStage &&
+          this.velocity===0 && this.lastRender===this.scroll.value && this.hero.build.value>=.999 &&
+          performance.now()-this.mobileActive>2300) ? 1/65 : this.handheld ? 1/125 : 1/180))
     )
       return;
+    this.lastStamp=stamp;
     ((this.dirty = !1), (this.lastRender = this.scroll.value));
     let t = Math.min(e - this.lastTime, 0.05);
     ((this.lastTime = e),
@@ -5032,7 +5090,8 @@ var Ot = class {
     let n = ke(this.route(this.scroll.value)),
       r = je(this.route(this.scroll.value));
     if (
-      (n >= 0.16 && (this.hero.guide.leave(), this.hero.notes.hide()),
+      (n >= 0.16 && !this.leftHero && (this.hero.guide.leave(), this.hero.notes.hide()),
+      this.leftHero=n>=.16,
       this.reduced || this.galleryPose < 0 || n < 0.222 || n > 0.58)
     )
       ((this.travel = r), (this.velocity = 0));
@@ -5093,17 +5152,16 @@ var Ot = class {
       f = (n, r) => {
         if(n===1 && ending){
           const gallery=this.gallery;
-          gallery.update(e,t,d[1],this.pointer,false);
+          gallery.update(e,t,d[1],this.finale.heldPointer??this.pointer,false);
           this.finale.draw(r,e,t,true);
           this.finale.mech.update(this.finale,t);
           this.material.uniforms.uDolly.value=Math.max(1,gallery.camera.position.z/6.4);
-          this.renderer.setRenderTarget(r);this.renderer.clear();
+          this.renderer.setRenderTarget(r);
           return this.renderer.render(gallery.scene,gallery.camera);
         }
-        if(n===0 && ending)return this.finale.portrait(r,e,t);if(n===2 && ending)return this.finale.draw(r,e,t);let i = this.worlds[n];
+        if(n===0 && ending)return this.finale.portrait(r,e,t);if(n===2 && ending)return this.finale.draw(r,e,t);let i = n===2&&!this.chamber.sculpture?this.gallery:this.worlds[n];
         (i.update(e, t, d[n], this.pointer, this.reduced),
           this.renderer.setRenderTarget(r),
-          this.renderer.clear(),
           this.renderer.render(i.scene, i.camera));
       };
     (f(c, this.targetA),
@@ -5114,8 +5172,7 @@ var Ot = class {
       (this.material.uniforms.uToScene.value = l),
       (this.material.uniforms.uTime.value = this.reduced ? 0 : e),
       this.options.host.classList.toggle(`twilight`, n > 0.088 && !(ending&&this.finale.p>.991)),
-      (this.renderer.domElement.dataset.guide =
-        n < 0.16 && this.hero.guide.near ? `near` : `away`));
+      this.syncGuide(n));
     let p =
       n < 0.08 && !this.detailOpen
         ? this.hero.brickAt(this.hero.physical.x, this.hero.physical.y)
@@ -5156,18 +5213,21 @@ var Ot = class {
       ((this.renderer.domElement.dataset.chapter = m.chapter),
         (this.renderer.domElement.dataset.progress = n.toFixed(3)));
     }
-    this.frame > 55 &&
-      !this.finale?.flight && (performance.now()-this.mobileActive<2000 || !this.handheld) &&
-      this.frame % 6 == 0 &&
-      !this.reduced &&
-      !this.detailOpen &&
-      (this.frameTimes.push(t),
-      this.frameTimes.length === 12 &&
-        (this.frameTimes.reduce((e, t) => e + t, 0) / 12 > 0.036 &&
-          this.pixelRatio > 0.85 &&
-          ((this.pixelRatio = Math.max(0.8, this.pixelRatio - 0.15)),
-          this.resize()),
-        (this.frameTimes.length = 0)));
+    if(this.frame>55 && !this.detailOpen && !this.reduced && !this.finale?.flight &&
+       (!this.handheld || performance.now()-this.mobileActive<2000) && this.frame%4===0){
+      this.frameTimes.push(t);
+      if(this.frameTimes.length>=18){
+        const times=this.frameTimes.sort((a,b)=>a-b);
+        const cap=Math.min(devicePixelRatio,this.low?1:this.handheld?1.28:1.3,Math.sqrt((this.handheld?58e4:28e5)/(innerWidth*innerHeight)));
+        let ratio=this.pixelRatio;
+        if(times[9]>.034 && times[13]>.038)ratio=Math.max(Math.min(1,cap),ratio-.1);
+        if(times[15]<.018 && performance.now()-(this.qualityAt||0)>6000)ratio=Math.min(cap,ratio+.1);
+        if(Math.abs(this.pixelRatio-ratio)>.01){
+          this.pixelRatio=ratio;this.qualityAt=performance.now();this.resize();
+        }
+        this.frameTimes.length=0;
+      }
+    }
   };
   stepGallery(e) {
     if (!this.ready || this.detailOpen || this.disposed) return;
@@ -5292,6 +5352,7 @@ var Ot = class {
         this.renderer.setAnimationLoop(this.visibility ? this.render : null));
   };
   onMotionChange = (e) => {
+    if(e.matches && !this.chamber.sculpture)this.ensureChamber().catch(this.options.onError);
     (e.matches && this.skipIntro(),
       (this.dirty = !0),
       (this.reduced = e.matches),
@@ -5313,7 +5374,12 @@ var Ot = class {
     this.dirty = !0;
     let e = this.options.host.clientWidth || innerWidth,
       t = this.options.host.clientHeight || innerHeight;
-    if(this.viewW===e&&this.viewH===t&&this.lastDpr===this.pixelRatio&&this.ready)return;
+    if(this.viewW===e&&this.viewH===t&&this.lastDpr===this.pixelRatio&&this.screenDpr===devicePixelRatio&&this.ready)return;
+    if(this.viewW!==e||this.viewH!==t||this.screenDpr!==devicePixelRatio){
+      this.screenDpr=devicePixelRatio;
+      this.pixelRatio=Math.min(devicePixelRatio,this.low?1:this.handheld?1.28:1.3,
+        Math.sqrt((this.handheld?58e4:28e5)/(e*t)));
+    }
     this.lastDpr=this.pixelRatio;
     this.material.uniforms.uAspect.value = e / t;
     let n = Math.max(1, this.options.journey.offsetHeight - innerHeight),
@@ -5362,9 +5428,9 @@ var Ot = class {
         `webglcontextlost`,
         this.onContextLost,
       ),
-      this.loading.finally(() => {
+      Promise.allSettled([this.loading,this.chamberLoad]).finally(() => {
         (this.worlds.forEach((e) => e.dispose()),
-          this.assets.dispose(),
+          this.assets.dispose(),this.accessAssets?.dispose(),
           this.targetA.dispose(),
           this.targetB.dispose(),
           this.composer.passes.forEach((e) => e.dispose()),

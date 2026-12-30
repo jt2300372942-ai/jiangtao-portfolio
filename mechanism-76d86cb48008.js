@@ -459,7 +459,7 @@ export class Mechanism{
   this.gal=gal;this.group=new Group();this.group.visible=false;gal.scene.add(this.group);
   this.items=Array.from({length:5},(_,i)=>works([0,1,3,2,4][i],gal));this.group.add(...this.items);
   this.items.forEach((item,i)=>finish(item,[0,1,3,2,4][i]));pearls(gal.exhibits[5].root);
-  this.sun=new Sun(0xffd6a2,1.85);this.group.add(this.sun);
+  this.sun=new Sun(0xffd6a2,1.85);gal.scene.add(this.sun);this.sun.intensity=0;
   const plate=this.plate=new Group();gal.exhibits[5].root.add(plate);
   const brass=grain(metal(0xc99751,.26)),edge=metal(0xf0bf78,.19);
   for(const r of [.625,.664])put(plate,new Torus(r,.006,8,128),edge,0,0,.018);
@@ -485,6 +485,7 @@ export class Mechanism{
   this.v=new Vec();this.reset()
  }
  reset(){
+  this.sun.intensity=0;
   this.gal.exhibits[5].root.children[1].children[1].rotation.z=0;
   this.gal.exhibits[5].root.children[2].rotation.x=0;
   this.group.visible=this.plate.visible=this.halo.root.visible=false;
@@ -510,7 +511,7 @@ export class Mechanism{
   const frontRoom=innerHeight<720 && A<1.3?.085:0;
   const lift=(rise+frontRoom)*reveal;
   group.visible=plate.visible=gal.selected===5 && reveal>.001;
-  if(!group.visible){this.halo.root.visible=false;return}
+  if(!group.visible){this.sun.intensity=0;this.halo.root.visible=false;return}
   const r=block.rotation;
   block.scale.setScalar(block.scale.x*(1-.2*open));
   r.set(r.x*(1-open),r.y*(1-open),r.z*(1-open));

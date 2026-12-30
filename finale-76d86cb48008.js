@@ -1,5 +1,5 @@
 import {Gaze} from './gaze.js';
-import {Mechanism} from './mechanism-76d86cb48008.js';
+import {Mechanism} from './mechanism-76d86cb48008.js?perf=46319';
 const smooth = (a, b, x) => {
   let v = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return v * v * (3 - 2 * v);
@@ -249,14 +249,18 @@ export class Finale {
       const pos=s.y/engine.extent*8.2;
       if((pos>0 || dy>0) && Math.abs(dy)>Math.max(3,Math.abs(dx)*1.1)){
         ev.preventDefault();s.final=true;
+        // Commit once the original direction and displacement thresholds are met.
+        if(!s.sent && Math.abs(dy)>=18){
+          s.sent=true;this.step(Math.sign(dy),pos);
+        }
       }
     };
     this.cancel=()=>{this.swipe=null;this.start=null};
     this.reverse=ev=>{
-      if(this.start!==null && ev.changedTouches[0].clientY-this.start>48)
+      if(!this.swipe?.sent && this.start!==null && ev.changedTouches[0].clientY-this.start>48)
         this.back({deltaY:-1,preventDefault(){}});
       const s=this.swipe;this.cancel();
-      if(!s || engine.detailOpen || engine.reduced || window.visualViewport?.scale>1.01)return;
+      if(!s || s.sent || engine.detailOpen || engine.reduced || window.visualViewport?.scale>1.01)return;
       const dy=s.finger-ev.changedTouches[0].clientY,dx=s.x-ev.changedTouches[0].clientX;
       if(Math.abs(dy)<=Math.max(18,Math.abs(dx)*1.1))return;
       if(s.final || (s.y>0 || dy>0)){
@@ -290,6 +294,8 @@ export class Finale {
     }
   }
   pause(stop){
+    if(stop&&!this.paused)this.heldPointer=this.e.pointer.clone();
+    if(!stop)this.heldPointer=null;
     this.paused=stop;
     if(!stop)this.pick=-1;
     this.lastTick=null;
@@ -407,23 +413,18 @@ export class Finale {
     const visible=gal.groups.map(g=>g.visible);
     const pivot=guide.pivot.visible;
     try{
-      gal.groups.forEach((g,i)=>g.visible=i===5);
-      // At the join the atlas is visible before the orbit light is added.
-      // Warm that two-light variant too, while the loader is still up.
-      this.mech.group.visible=this.mech.plate.visible=false;
-      await e.prepare(gal.scene,gal.camera);
-      if(e.disposed)return;
-      r.setRenderTarget(e.targetA);r.clear();r.render(gal.scene,gal.camera);
       this.mech.group.visible=this.mech.plate.visible=this.mech.halo.root.visible=true;
-      await Promise.all([e.prepare(gal.scene,gal.camera),e.prepare(this.scene,this.camera)]);
-      if(e.disposed)return;
-      r.setRenderTarget(e.targetA);r.clear();r.render(gal.scene,gal.camera);
-      r.clear();r.render(this.scene,this.camera);
+      const programs=Promise.all([e.prepare(gal.scene,gal.camera),e.prepare(this.scene,this.camera)]);
       this.gaze=new Gaze(this,guide.motion);
       guide.pivot.visible=true;
       for(const pair of this.gaze.pairs){pair.mesh.material=pair.glass;pair.mesh.geometry=pair.shell}
       for(const [m,,coat] of this.gaze.head)m.material=coat;
-      await e.prepare(e.hero.scene,e.hero.camera);
+      await Promise.all([programs,e.prepare(e.hero.scene,e.hero.camera)]);
+      if(e.disposed)return;
+      r.setRenderTarget(e.targetA);r.render(this.scene,this.camera);
+      gal.camera.position.z=6.4;
+      gal.groups.forEach(g=>g.visible=true);
+      r.render(gal.scene,gal.camera);
       if(!e.disposed){r.setRenderTarget(e.targetB);r.clear();r.render(e.hero.scene,e.hero.camera)}
     }finally{
       guide.pivot.visible=pivot;
@@ -491,6 +492,11 @@ export class Finale {
     const atlas=!reduce && e.gallery.selected===5 && n>=.517;
     const onStage=this.onStage=atlas && p<.092 && e.gallery.travel>4.7;
     this.arrival=atlas?smooth(4.62,4.98,e.gallery.travel):0;
+    if(!atlas && this.wasAtlas===false && this.wasReduced===reduce){
+      if(!reduce && !this.paused)this.time+=dt;
+      return false;
+    }
+    this.wasAtlas=atlas;this.wasReduced=reduce;
     this.nav.hidden=!onStage;
     this.nav.style.opacity=this.arrival*(1-smooth(-.045,.09,p));
     this.ui.hidden=!atlas;
@@ -564,7 +570,7 @@ export class Finale {
             ? "ANOTHER ME"
             : active === 6
               ? "06  /  ATLAS"
-              : "0" + (active + 1) + "  /  05";
+              : "0" + (active + 1) + "  /  06";
       this.label.nextSibling.textContent = copy[active];
     }
     const lift=(innerHeight<=560?.15:.034)*smooth(.02,.14,p)*(1-smooth(.765,.84,p));
@@ -579,7 +585,10 @@ export class Finale {
     const dive=smooth(.899,.927,p);
     u.scale0.value=u.scale0.value*(1-dive)+dive*(1.6-1.35*smooth(.93,.961,p))*Math.min(1,A*1.6);
     u.fade.value = 1;
-    this.buttons.forEach((b,i)=>b.hidden=i===5||!this.onStage);
+    if(this.buttonsShown!==this.onStage){
+      this.buttonsShown=this.onStage;
+      this.buttons.forEach((b,i)=>b.hidden=i===5||!this.onStage);
+    }
     if(ice)return;
     u.beacon.value[1]=0;
     u.scale0.value+=2.7*(1-smooth(.754,.81,p));

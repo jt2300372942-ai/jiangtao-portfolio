@@ -1,13 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head><link rel="icon" href="./assets/pipi-core.png">
+  <head><link rel="icon" href="./assets/pipi-tab.png">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#c9ced9" />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.js" as="fetch" crossorigin />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.wasm" as="fetch" crossorigin />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_wasm_wrapper.js" as="fetch" crossorigin />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_decoder.wasm" as="fetch" crossorigin />
     <style>body{margin:0}#ice-boot{z-index:19;pointer-events:none;color:#263753;background:radial-gradient(at 55% 35%,#c5ccd6 0,#0000 82%),linear-gradient(170deg,#acb5c1,#b5bdc8 59%,#949eae);position:fixed;inset:0}#ice-boot .seal{text-align:center;position:absolute;top:42%;left:50%;transform:translate(-50%,-50%)}#ice-boot svg{width:clamp(92px,15vh,136px);margin:0 auto 22px;display:block;overflow:visible}#ice-boot .glint{filter:drop-shadow(0 0 4px #fff);animation:2.6s ease-in-out infinite shimmer}@keyframes shimmer{0%,to{opacity:.3;transform:translateY(2px)}50%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){#ice-boot .glint{animation:none}}@media (max-height:440px){#ice-boot .seal{top:33%}#ice-boot svg{width:80px;margin-bottom:12px}}#ice-recovery{z-index:30;color:#203049;text-align:center;background:#e1e6ef;padding:18vh 16px 16px;font:15px/1.7 system-ui,sans-serif;display:none;position:fixed;inset:0;overflow:auto}#ice-recovery h1{letter-spacing:-.04em;font:900 26px/1.2 Arial,sans-serif}#ice-recovery a{color:inherit;text-underline-offset:4px;padding:10px;text-decoration:underline;display:inline-block}#ice-recovery .retry{color:#fff;background:#243851;padding:10px 24px;text-decoration:none}html.boot-error #ice-recovery{display:block}</style>
     <script>
       // Catch a failed module request even before the body has been parsed.
@@ -46,11 +42,11 @@
         } finally { clearTimeout(timer) }
       })
     </script>
-    <noscript><style>#ice-recovery{display:block}</style></noscript>
+    <noscript><style>#ice-recovery{display:block}#ice-recovery p{display:none}</style></noscript>
     <title>ANOTHER ME · 江涛</title>
-    <script type="module" crossorigin src="./assets/index-76d86cb48008.js"></script>
+    <script type="module" crossorigin src="./assets/index-76d86cb48008.js?perf=46321"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BnOZsBWV.css">
-  <link rel="stylesheet" href="./signal-76d86cb48008.css"><script type="module" src="./signal.js"></script><style>
+  <link rel="stylesheet" href="./signal-76d86cb48008.css"><script type="module" src="./signal.js?perf=46320"></script><style>
 .book [data-part],.book .np-choices,.book .np-more{scroll-margin-top:88px}
 .book .pearl .np-site{margin-top:0;padding-top:0}
 .book .np-site .lab-heading h2{font-size:clamp(40px,5vw,78px);line-height:1.16;letter-spacing:-.035em;margin:16px 0}
@@ -181,16 +177,52 @@
  .book .np-sheet table{font:clamp(10px,2.88vw,15px)/1.4 Consolas,monospace}
  .book .np-sheet caption{font-size:13px}
 }
-</style><script src="./reels.js"></script><script src="./social.js"></script></head>
+</style><script src="./reels.js"></script><script src="./social.js"></script>
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.js" as="fetch" crossorigin />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.wasm" as="fetch" crossorigin />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_wasm_wrapper.js" as="fetch" crossorigin />
+    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_decoder.wasm" as="fetch" crossorigin />
+    <link rel="modulepreload" crossorigin fetchpriority="high" href="./assets/index-76d86cb48008.js?perf=46321">
+    <link rel="modulepreload" crossorigin href="./assets/Experience-76d86cb48008.js?perf=46321">
+    <link rel="modulepreload" crossorigin href="./assets/three-557da1b8b4.js">
+    <link rel="modulepreload" crossorigin href="./assets/animation-BZVPcu9T.js">
+    <link rel="modulepreload" crossorigin href="./edition.js">
+    <link rel="modulepreload" crossorigin href="./finale-76d86cb48008.js?perf=46319">
+    <link rel="modulepreload" crossorigin href="./mechanism-76d86cb48008.js?perf=46319">
+    <link rel="modulepreload" crossorigin href="./gaze.js">
+    <link rel="preload" as="fetch" crossorigin href="./assets/geometry-attributes.json">
+    <link rel="preload" as="fetch" crossorigin href="./night/hero/pipi.glb">
+    <link rel="preload" as="fetch" crossorigin href="./assets/geometries/igloo.drc">
+    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/igloo_exploded_color.ktx2">
+    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/igloo_color.ktx2">
+    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/ground_color.ktx2">
+    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/ground_sansigloo_color.ktx2">
+    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/mountain_color.ktx2">
+<style>
+body .floe-map [aria-current] i {box-shadow:none}
+body .floe-map i::before{will-change:opacity;content:"";position:absolute;inset:-13px;background:radial-gradient(circle,#f4d49a73, #f4d49a2e 36%,transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+body .floe-map [aria-current] i::before{opacity:1}
+@media(prefers-reduced-motion:reduce){body .floe-map i::before{transition:none}}
+</style><style>
+@supports(content-visibility:auto){
+ .star-case>.frame-ledger,.star-case>.star-data,.direction>[data-part="publish"]{content-visibility:auto;contain-intrinsic-height:auto 620px}
+ @media(max-width:699px){.star-case>.frame-ledger,.star-case>.star-data{content-visibility:visible!important}}
+ .direction>[data-part="making"]>.prose,.direction>.splice,.direction>.prose{content-visibility:auto;contain-intrinsic-height:auto 430px}
+}
+.art-cache{display:none}
+@media screen and (max-width:699px){
+ .star-case .instrument.cached-art>:not(.art-cache){display:none}
+ .star-case .instrument.cached-art>.art-cache{display:inline}
+}
+</style></head>
   <body>
     <section id="ice-recovery" role="alert">
-      <h1>ANOTHER ME</h1>
+      <h1>ANOTHER ME</h1><noscript>请启用 JavaScript 进入冰屋，或直接查看公司视频目录。</noscript>
       <p>冰屋没有载入。请确认网站已连接，再试一次。</p>
       <p><a class="retry" data-ice-retry aria-describedby="entry-retry" href="./">重新载入</a></p>
       <div role="status" id="entry-retry"></div>
       <nav aria-label="直接阅读">
-        <a href="knowledge.html">知识星图</a>
-        <a href="films.html">视频目录</a>
+        <a href="films.html">公司视频目录</a>
         
       </nav>
     </section>
