@@ -1,3 +1,4 @@
+import {paintReadings,channelReport} from '../edition.js';
 const __vite__mapDeps = (
   i,
   m = __vite__mapDeps,
@@ -3532,22 +3533,22 @@ var wa = [
       date: `用成分名找产品、查配方、取资料`,
     },
     {
-      name: `自媒体工作台`,
-      code: `03 / STUDIO`,
-      cube: `cube3`,
-      date: `灵感缝合与双平台自动发布`,
-    },
-    {
-      name: `珠光与功效数据`,
-      code: `04 / PEARL`,
+      name: `产品研究与交互可视化`,
+      code: `03 / RESEARCH`,
       cube: `cube1`,
-      date: `珠光配方评分与神经酰胺 NP 功效网站`,
+      date: `神经酰胺 NP 功效网站与珠光水研究`,
     },
     {
-      name: `导演与作品`,
-      code: `05 / SCREENING`,
+      name: `屁屁的 AI 工作室`,
+      code: `04 / STUDIO`,
       cube: `cube3`,
-      date: `屁屁的 13 部短片与导演笔记`,
+      date: `导演手记、短片与双平台运营`,
+    },
+    {
+      name: `谦语千讯`,
+      code: `05 / CHANNEL`,
+      cube: `cube3`,
+      date: `公司视频号的原料短片与运营数据`,
     },
     {
       name: `知识星图`,
@@ -4683,9 +4684,9 @@ var jo = {
     batch: `01`,
     distribution: `02.A`,
     materials: `02.B`,
-    studio: `03`,
-    pearl: `04`,
-    cinema: `05`,
+    studio: `04.B`,
+    pearl: `03`,
+    cinema: `04.A`,
     atlas: `06`,
   };
 function Po(e, t, n, r, i) {
@@ -5017,15 +5018,21 @@ var Bo = [
   ];
 function Uo(e, t) {
   return `<div class="essay pearl">
- ${e(4, `配方研究　 /　 数据可视化`, `珠光亮度与析出评分`, `打样记录里，一瓶写着「珠光好」，另一瓶写着「摇晃后明显」。两瓶静置时差多少？瓶底有没有沉积？我把技术部的 26 组配方放进同一张表，分开评亮度和析出，再给出下一轮打样建议。</p><p class="np-route"><a data-study-link href="#study-site">神经酰胺 NP 功效网站　↓</a>`, t(`light`))}
- <section data-section data-part="routes" class="route-notes">
-  <header class="lab-heading"><div><small>04.1　/　市售案例与专利</small><h3>市售产品和专利里的三种做法</h3></div>
-  <p>我先找市售产品，比对瓶里的反光、流动感和成分表。再翻专利里的配方和对照例，按结构原料分组。成分表能告诉我用了什么，具体哪种搭配起作用，还要看打样。</p></header>
-  <ol>${Bo.map(([e, t, n], r) => `<li><span>0${r + 1}</span><h4>${e}</h4><strong>${t}</strong><p>${n}</p></li>`).join(``)}</ol>
+ <section class="np-site" data-section data-part="site">
+ <header class="lab-heading"><div><small>03　/　产品研究与交互可视化</small><h2>神经酰胺 NP<br>功效网站</h2>
+ <p>客户问「用完多久能看到变化？」我把报告里的数据做成了可交互的曲线。选好浓度，点一个时间，就能回到原表里的那一格。</p>
+ <p>15 项指标 × 7 档浓度 × 7 个时间点，共 735 种组合。报告给出 488 个读数，余下 247 格留空。</p>
+ <nav class="audience"><a data-study-link href="#study-query">试查一组数据 ↓</a><a data-study-link href="#study-routes">看珠光水研究 ↓</a></nav></div>
+ <figure><a href="https://ceramide.modistobio.com/" rel="noopener noreferrer" target="_blank" aria-label="在新窗口打开神经酰胺 NP 网站首页"><img loading="lazy" decoding="async" width="1360" height="850" src="np-origin.webp" alt="神经酰胺 NP 网站首页，深绿色背景上的透明水滴与功效看板入口"><span>网站首页 ↗</span></a></figure></header>
+<div data-part="query" data-lab></div>
+
  </section>
- ${Io(`pearl`)}
+ <section data-section data-part="routes" class="route-notes">
+ ${e(3, `珠光水研究`, `转动光源，看光带怎么走`, `配方里的片状结构会反射光线。换个角度，反光的位置也会变。我把市售样品和专利里的制备方法按脂肪醇、脂肪酸和磷脂分成三组，整理成讲解资料，再对照技术部的 26 组打样记录，分别看亮度和析出。`, t(`light`))}
+ <details class="np-more"><summary>三条制备路线的参考资料</summary><div class="methods">${Bo.map(([name,ref,note])=>`<div><h4>${name}</h4><small>${ref}</small><p>${note}</p></div>`).join('')}</div></details>
+ </section>
  <section class="assessment" data-part="formula" data-section>
-   <header class="lab-heading"><div><small>04.2　/　样品重评表</small><h3>亮度与析出怎么打分</h3></div><p>我把光位、温度和观察时间记在表里。亮度对着目标样看，析出看瓶底和瓶壁有没有粗颗粒、沉积或挂壁。两项用目视等级分别记录，没观察的留空。</p></header>
+ <details class="np-more"><summary>展开评分表和打样建议</summary>
    <div class="scales">${Vo.map(
      (
        [e, t, n],
@@ -5037,24 +5044,20 @@ function Uo(e, t) {
    <h3>下一轮打样，改哪种原料</h3>
    <table class="observations"><thead><tr><th scope="col">关注的原料</th><th scope="col">我从打样记录里看到了什么</th><th scope="col">给技术部的下一步建议</th></tr></thead>
    <tbody>${Ho.map(([e, t, n]) => `<tr><th scope="row">${e}</th><td>${t}</td><td>${n}</td></tr>`).join(``)}</tbody></table>
- </section>
- <section class="np-site" data-section data-part="site">
-   <header class="lab-heading"><div><small>04.3　/　独立网页作品</small><h3>神经酰胺 NP 功效网站</h3><p>同样是查保湿，有人想看涂完 15 分钟的变化，有人想看第 28 天的读数。我把两个时间点放在同一条曲线上。</p>
-   <p>网站收录 15 项指标、7 档浓度和 7 个时间点。每次查询都有对应的链接，客户点开就能看到我们刚才讨论的那组数据。</p></div>
-   <figure><a href="https://ceramide.modistobio.com/" rel="noopener noreferrer" target="_blank" aria-label="在新窗口打开神经酰胺 NP 网站首页"><img loading="lazy" decoding="async" width="1360" height="850" src="np-origin.webp" alt="神经酰胺 NP 网站首页，深绿色背景上的透明水滴与功效看板入口"><span>网站首页 ↗</span></a></figure></header>
-   <div data-lab></div>
+ ${Io(`pearl`)}</details>
+ <a data-sky-link class="creator-exit" href="#business">05　看神经酰胺怎么拍成系列短片　↗</a>
  </section></div>`;
 }
 var Wo = (e) => (e > 0 ? `+` : ``) + e.toFixed(2) + `%`,
   Go = (e) => e.map((e, t) => `<option value="${t}">${e}</option>`).join(``);
 function Ko(e) {
   let t = e.querySelector(`[data-lab]`);
-  t.innerHTML = `<header class="lab-picks">
+  t.innerHTML = `<div class="np-demo"><small>选一个场景，从原表读到曲线</small><div class="np-choices"><button type="button">客户拜访</button><button type="button">产品企划</button><button type="button">技术交流</button></div><p aria-live="polite"></p></div><header class="lab-picks">
    <div><label>检测指标<select data-metric>${Go(Ia.m.map((e) => e[1]))}</select></label>
    <label>浓度<select data-conc>${Go(Ia.c)}</select></label></div>
    <output aria-live="polite"></output>
  </header>
- <figure class="series">
+ <div class="raw-read"></div><figure class="series">
   <figcaption>相对使用前的变化率　/　%</figcaption>
   <div class="read-chart">
    <div class="horizontal-guides" aria-hidden="true"></div>
@@ -5063,8 +5066,8 @@ function Ko(e) {
    <div class="np-times" role="group" aria-label="选择检测时间">${Ia.t.map((e) => `<button type="button"><i aria-hidden="true"></i><span data-short="${e.replace(`分钟`, `m`).replace(`小时`, `h`).replace(`天`, `d`)}">${e}</span></button>`).join(``)}</div>
   </div>
  </figure>
- <footer><p>各点表示该组相对使用前的变化。空白处没有报告值，不同浓度之间的差异需另做统计比较。</p>
- <a target="_blank" rel="noopener noreferrer">在原站查看这组数据 ↗</a></footer>`;
+ <footer><p>场景仅示范原料数据的讲解方式。各点表示该组相对使用前的变化。空白处没有报告值，不同浓度之间的差异需另做统计比较。</p>
+ <a target="_blank" rel="noopener noreferrer">带上当前条件，直达原站查询 ↗</a></footer>`;
   let n = t.querySelector(`[data-metric]`),
     r = t.querySelector(`[data-conc]`),
     i = [...t.querySelectorAll(`.np-times button`)],
@@ -5072,7 +5075,7 @@ function Ko(e) {
     o = t.querySelector(`svg g`),
     s = 0,
     c = 4,
-    l = 6,
+    l = 0, scenario = 0,
     u = (e) => e.findIndex(Number.isFinite);
   function d(e) {
     let [n, r, o] = Ia.m[s],
@@ -5086,6 +5089,14 @@ function Ko(e) {
         `aria-label`,
         r + ` ` + Ia.c[c] + `，` + Ia.t[l] + `，变化率 ` + Wo(u[l]),
       ));
+    const preset=scenario;
+    paintReadings(t,Ia,s,c,l,j=>i[j].click());
+    t.querySelectorAll('.np-choices button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===preset)));
+    t.querySelector('.np-demo p').textContent=[
+    '聊保湿面膜，我会先看 15 分钟，再请客户点 24 小时。刚用完和第二天，水分读数差多少？',
+    '做日常面霜企划，我把第 7、14、28 天连起来看。再换一档浓度，讨论下一轮打样要比较哪些条件。',
+    '和技术同事看亮度 L*，我先指出前五格为什么空着。报告从第 14 天才有读数，曲线也从这里开始。'
+    ][preset]||('当前查看 '+Ia.c[c]+' 浓度下的'+r+'，可点曲线上的其他时间点继续比较。');
     let d = new URLSearchParams({
       metric: n,
       concentration: Ia.c[c],
@@ -5140,7 +5151,7 @@ function Ko(e) {
       d(l));
   }
   ((n.onchange = () => {
-    ((s = +n.value), f());
+    ((s = +n.value), scenario=-1, f());
   }),
     (r.onchange = () => {
       ((c = +r.value), f());
@@ -5162,9 +5173,10 @@ function Ko(e) {
           (n[a].focus({ preventScroll: !0 }), n[a].click());
         }));
     }),
-    (t.snapshot = () => [s, c, l]),
+    t.querySelectorAll('.np-choices button').forEach((b,j)=>b.onclick=()=>{scenario=j;[s,c,l]=[[0,4,0],[0,4,6],[4,4,6]][j];f()}),
+    (t.snapshot = () => [s, c, l, scenario]),
     (t.restore = (e) => {
-      (([s, c, l] = e), f());
+      (([s, c, l, scenario] = e), f());
     }),
     f());
 }
@@ -5730,7 +5742,7 @@ var cs = `https://www.xiaohongshu.com/user/profile/63d6ae4000000000260079cc`,
   ls = (e, t) =>
     `<a href="${e}" target="_blank" rel="noreferrer noopener">${t} ↗</a>`,
   us = (e) => `gallery/film/` + e + `.webp`,
-  ds = `<div class="projection">
+  ds = `<div class="projection" data-part="screening">
   <div class="screen-layout">
    <div class="cinemascope"></div>
    <div class="film-note" aria-live="polite"></div>
@@ -7133,11 +7145,91 @@ function Es(e, t) {
     dispose() {},
   };
 }
+
+// The interactive hit canvas stays on the UI thread. A worker compiles the sky
+// and draws into its own surface. At most one camera update can be in flight.
+function atlasThread(){
+ let sky,film
+ self.onmessage=({data})=>{
+  try{
+   if(data.start){
+    film=data.film
+    film.addEventListener('webglcontextlost',()=>self.postMessage('failed'))
+    sky=Ts(film,ys(data.small?25000:61000),data.small)
+    self.postMessage(sky?'ready':'failed')
+   }else{
+    const {w,h,size,view,time}=data
+    const x=Math.round(w*size),y=Math.round(h*size)
+    if(film.width!==x)film.width=x
+    if(film.height!==y)film.height=y
+    sky.draw(view,w,h,size,time)
+    self.postMessage('painted')
+   }
+  }catch(e){self.postMessage('failed')}
+ }
+}
+function threadedSky(canvas,small){
+ const layer=canvas.cloneNode(false)
+ const film=layer.transferControlToOffscreen()
+ const code=[_s,ys,Ts,atlasThread].map(f=>f.toString()).join('\n')+
+   '\nconst gs='+gs.toString()+',bs='+JSON.stringify(bs)+',xs='+JSON.stringify(xs)+',Ss='+JSON.stringify(Ss)+',Cs='+JSON.stringify(Cs)+',ws='+JSON.stringify(ws)+';atlasThread()'
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+ let worker
+ try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ const preview=Es(canvas,ys(small?2200:4700))
+ let waiting=false,ready=false,painted=false,last,latest,closed=false
+ layer.style.pointerEvents='none'
+ layer.style.opacity='0'
+ layer.style.transition=matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'opacity .24s ease-out'
+ canvas.after(layer)
+ const flush=()=>{
+  if(!ready||waiting||!latest||closed)return
+  waiting=true
+  worker.postMessage(latest)
+  latest=null
+ }
+ function stop(){
+   if(closed)return
+   closed=true;ready=false;painted=false
+   worker.terminate()
+   layer.remove()
+   canvas.style.opacity=''
+   canvas.dataset.sky='canvas'
+   if(canvas.isConnected && last)preview.draw(...last)
+ }
+ worker.onmessage=({data})=>{
+  if(closed)return
+  if(data==='failed'){stop();return}
+  ready=true;waiting=false
+  if(data==='painted'&&!painted){
+   painted=true
+   layer.style.opacity='1'
+   canvas.dataset.sky='webgl-worker'
+   setTimeout(()=>{if(!closed)canvas.style.opacity='0'},290)
+  }
+  flush()
+ }
+ worker.onerror=stop
+ worker.postMessage({start:true,small,film},[film])
+ return {mode:'thread',canvas,
+   draw(e,w,h,size,time){
+    last=[e,w,h,size,time]
+    if(!painted)preview.draw(...last)
+    if(closed)return
+    latest={view:{cx:e.cx,cy:e.cy,span:e.span,rotation:e.rotation},w,h,size,time}
+    flush()
+   },
+   dispose(){last=null;stop();preview.dispose()}
+ }
+}
 function Ds(e, t = !1) {
   let n = e.querySelector(`canvas`),
     r = innerWidth < 700,
     i;
   try {
+    if(!t && typeof Worker==='function' && HTMLCanvasElement.prototype.transferControlToOffscreen){
+      try{return threadedSky(n,r)}catch{}
+    }
     t || (i = Ts(n, ys(r ? 25e3 : 61e3), r));
   } catch (e) {
     console.warn(`Galaxy fallback`, e);
@@ -7278,7 +7370,7 @@ function zs(e, t) {
       (u = n.clientHeight),
       (d = Math.min(
         devicePixelRatio,
-        innerWidth < 780 ? 2 : 1.65,
+        innerWidth < 780 ? 1.55 : 1.55,
         Math.sqrt(195e4 / (l * u)),
       )),
       l && u)
@@ -7693,16 +7785,16 @@ function zs(e, t) {
 var Bs = {
     m01: `study-site`,
     m02: `materials`,
-    m03: `direction`,
+    m03: `study-studio`,
     m04: `study-skill`,
-    m05: `pearl`,
+    m05: `study-routes`,
     l01: `study-site`,
     l02: `study-site`,
     l03: `materials`,
     l04: `study-search`,
     l05: `study-select`,
     l06: `study-review`,
-    l07: `study-review`,
+    l07: `study-publish`,
     l11: `study-routes`,
     l12: `study-formula`,
     l13: `study-formula`,
@@ -7752,9 +7844,9 @@ var Bs = {
 <button type="button" aria-pressed="false" data-use="3">与 AI 协作</button>
 </nav>
  <div class="use-pages" aria-live="polite">
-<section><h3>同事能取到新版，换版才算完成</h3><p>同事在原料工作台反馈缺件，产品名和缺件说明一起回到整理端。我核对型号、补上新版，再从员工端下载一遍。这样定下来的复验步骤，以后每次换版都用得上。</p><a data-sky-link href="#study-flow">试一次补件和换版　↗</a></section>
-<section hidden><h3>把上一部的审片意见，带进下一部</h3><p>假如下一部片子里，屁屁又想抢鸡腿，我可以让它一上来就扑过去，也可以让它盯着鸡腿多等半拍。我想和 AI 试试这两版，看看多出来的半拍能不能让观众猜到它在打什么主意。</p><a data-sky-link href="#study-select">回选片台，挑两段素材　↗</a></section>
-<section hidden><h3>一个总分会遮住什么</h3><p>珠光再亮，也不能抵掉明显的析出。我给 26 组配方分项打分，把亮度和析出分别记下来。现在遇到要做比较的事，我会先想清楚，哪些问题会被一个总分盖住。</p><a data-sky-link href="#study-formula">看珠光评分和打样建议　↗</a></section>
+<section><h3>同事能取到新版，换版才算完成</h3><p>同事在原料工作台反馈缺件，产品名和缺件说明一起回到整理端。我核对型号、补上新版，再从员工端下载一遍。这样定下来的复验步骤，以后每次换版都用得上。</p><a data-sky-link href="#study-flow">试一次补件和换版　↗</a> <a data-sky-link href="#business">看原料怎么拍成短片　↗</a></section>
+<section hidden><h3>把上一部的审片意见，带进下一部</h3><p>假如下一部片子里，屁屁又想抢鸡腿，我可以让它一上来就扑过去，也可以让它盯着鸡腿多等半拍。我想和 AI 试试这两版，看看多出来的半拍能不能让观众猜到它在打什么主意。</p><a data-sky-link href="#study-select">回选片台，挑两段素材　↗</a> <a data-sky-link href="#direction">读导演手记　↗</a></section>
+<section hidden><h3>一个总分会遮住什么</h3><p>珠光再亮，也不能抵掉明显的析出。我给 26 组配方分项打分，把亮度和析出分别记下来。现在遇到要做比较的事，我会先想清楚，哪些问题会被一个总分盖住。</p><a data-sky-link href="#study-formula">看珠光评分和打样建议　↗</a> <a data-sky-link href="#study-site">查 NP 功效数据　↗</a></section>
 <section hidden class="joint-note"><h3>同样的积累，另一颗大脑</h3><p>我一直把 AI 当成另一个我。</p><p>我希望自己这些年读过的书、学到的知识、做过的项目，甚至走过的弯路，都能成为我们共同的积累。</p><p>人的思维难免会受到自身经历的局限。我很好奇，当另一颗大脑拥有了和我一样的知识与经验，再结合它所拥有的海量知识，我们能够碰撞出多少我一个人想不到的可能。</p><p>这也是我一直在搭建个人知识体系的原因。</p><a data-sky-link href="#about">读「关于我」　↗</a></section>
 </div>
  <div class="star-focus" aria-live="polite" hidden></div></div>
@@ -7982,17 +8074,21 @@ function Zs(e) {
       a = t ? 1092 : 702,
       o = document.createElement(`canvas`);
     ((o.width = 276), (o.height = 652), r.append(o));
-    let s = o.getContext(`2d`),
+    let s = o.getContext(`2d`,{willReadFrequently:true}),
       c = new Path2D(
         `M15 19Q18 -3 138 2Q255 1 261 19V103L250 111V127Q273 133 274 157L275 627Q275 652 137 650Q1 652 2 628L4 157Q5 135 29 128V111L15 103Z`,
       );
     (s.clip(c),
-      Xs(2).then((o) => {
+      Xs(2).then(async (o) => {
         if (!r.isConnected) return;
         if (!o) {
           e.dataset.missing = ``;
           return;
         }
+        const frame=()=>new Promise(done=>requestAnimationFrame(done));
+        await frame();
+        if(t)await frame();
+        if(!r.isConnected)return;
         s.drawImage(o, a, 182, 276, 652, 0, 0, 276, 652);
         let c = s.getImageData(0, 0, 276, 652).data,
           l = s.createImageData(276, 652),
@@ -8000,6 +8096,7 @@ function Zs(e) {
           d = new Float32Array(179952),
           f = new Float32Array(276);
         for (let e = 0; e < 276; e++) {
+          if(e===100||e===200){await frame();if(!r.isConnected)return}
           f[e] = Math.asin((e - 138) / 138);
           for (let n = 0; n < 652; n++) {
             let r = e / 276,
@@ -8489,14 +8586,14 @@ function ic(e) {
         r.removeEventListener(`change`, w));
     }));
 }
-var ac = [`pair`, `archive`, `timeline`, `bottles`, `reels`, `note`],
+var ac = [`pair`, `archive`, `bottles`, `timeline`, `reels`, `note`],
   oc = `<div class="contents"><h2>目录</h2>
  <nav aria-label="作品与延伸阅读">
   <div class="choices-list">
    <section><h3 class="sr-only">六件作品</h3>${wa.map(({ name: e, code: t }, n) => `<button data-case="${n + 2}"><small>0${n + 1}</small>${e}<em aria-hidden="true">${t.slice(5)}</em></button>`).join(``)}</section>
    <figure class="sample-index" aria-hidden="true"></figure>
   </div>
-  <section class="afterword"><h3>延伸阅读</h3><button data-case="9">关于我</button><button data-case="8">个人履历</button><a href="films.html">视频作品 <i aria-hidden="true">↗</i></a></section>
+  <section class="afterword"><h3>延伸阅读</h3><button data-case="9">关于我</button><button data-case="8">个人履历</button><a href="films.html">公司视频目录 <i aria-hidden="true">↗</i></a></section>
  </nav></div>`;
 function sc(e) {
   let t = e.querySelector(`.sample-index`),
@@ -8592,29 +8689,36 @@ function hc({
  ${t(`换版时复验了 ${s} 条链接`, o)}
  ${n(`试用工作台　·　找资料、补缺件、换版本`, a + `<section data-section><h3>搜到两个版本，哪一份能打包？</h3>` + r(`search`) + `</section><section data-section><h3>补交一份新版说明书</h3><p>试着改一条产品备注，走完补件、复核和换版，再回到取件清单看这条备注。</p><div data-part="flow"></div></section>`)}
  </div>`,
-    4: `<div class="essay direction">
- ${mc(`03`, `个人创作系统　 /　 2026.12.27 实拍`, `自媒体工作台`, `做一条短片，我得找回收藏过的镜头、记住改的是哪一版，还得知道它在哪个平台发过。我把这些记录放在同一个工作台，点封面就能查。`)}
+    5: `<div class="essay screening direction">
+ ${mc(`04`, `导演手记　 /　 屁屁的 AI 工作室`, `我给屁屁拍电影`, `我给家里的小狗屁屁拍动画。跑进游戏世界、跟扫地机器人打架、开着花盆去太空，它最惦记的还是一只鸡腿。我从分镜开始设计这些笑点，也负责把成片带到抖音和小红书。`)}
+ <nav class="audience"><a data-study-link href="#screening">13 部短片 ↓</a><a data-study-link href="#study-making">AI 制作 ↓</a><a data-study-link href="#study-studio">自媒体工作台 ↓</a><a data-study-link href="#study-creator">双平台运营 ↓</a></nav>
+ ${ds}
+ <div data-part="making">
+  ${t(`04.1　/　怎么让屁屁看起来心虚`, `<p>分镜里，我给了三个动作。屁屁低头叼起鸡腿，嘴别松开，只有眼睛往镜头这边抬。停半拍，再把目光收回去。</p><p>我先拿掉灯光和布景。只看这三秒，要是还看不出它发现了我，就先改抬眼的时机。眼神对了，再把雪和灯笼加回来。</p>`)}
+ <aside class="direction-notes"><div><small>导演 Skill　 /　 参考图</small><p>场景图定洞口的形状。</p><p>灯光图定冷暖光的位置。</p></div><p>写分镜时，我先用自己的话讲完这场戏。需要换机位，再查接戏规则。两张参考图里的洞口长得不一样，我就写清楚，哪张管形状，哪张只看光。</p></aside>
+ ${t(`换个机位，洞口还得对得上`, `<p>做《黑风山 PIPI 大王》时，我选了岩壁拱门，前三集共用。换机位时，我给即梦同一张拱门参照，标明上一镜结束时屁屁站在哪儿、朝哪边走。下一镜里，衣角和光影可以变，动作得接得上。</p>`)}
+ ${t(`可灵　/　屁屁这一撞`, `<p>《屁屁大战扫地机器人》里，我用可灵 4.5 做打斗。屁屁先伸爪扑空，接着干脆掉头用屁股撞。我把接触那一瞬间切成特写，接着拉远。鸡腿还在机器上，屁屁已经贴在墙上了。</p>` + lc)}
+ ${t(`Vibe Coding　/　<br>跑进雪地，接着滑`, `<p>《屁屁穿越游戏宇宙》改编自浙大猫学长的 VibeMotion。我用 Antigravity 辅助修改 Three.js 里的场景和运动。在跑道尽头，屁屁穿过一道门，落到雪地上滑行。我对着过门前的最后几帧，调整它在下一镜出现的位置和速度。</p>` + uc)}
+ ${Io(`cinema`)}
+
+ </div>
+  ${mc(`04.2`, `选片与审片　 /　 2026.12.27 工作台截图`, `自媒体工作台`, `做一条短片，我得找回收藏过的镜头、记住改的是哪一版，还得知道它在哪个平台发过。我把这些记录放在同一个工作台，点封面就能查。`)}
  ${Zo(`studio`, `查看个人自媒体工作台`, `studio`)}
  <section class="splice" data-section data-part="select">
- ${mc(`03.1`, `灵感缝合`, `把几段素材拼成一个新选题`, `从我发过的三部短片里挑两段或三段。每种组合，我都试写了一个新故事。`)}
+ ${mc(`04.3`, `灵感缝合`, `把几段素材拼成一个新选题`, `从我发过的三部短片里挑两段或三段。每种组合，我都试写了一个新故事。`)}
  <div data-splice></div></section>
  ${t(`我的选片台连着知识库`, `<p>最近，我在重新梳理几个工作台之间的联系。以前拆过的镜头，我把运镜、光线和节奏记在 Obsidian 里。现在，这些笔记同步到了自媒体工作台，选片时就能对着原片看。</p><p>拍完以后，经验又往回走。比如「开头有点慢」，这条批注留在第一版上。我写回知识库的，是下次和 AI 一起写分镜时用得上的问题——主角动起来之前，为什么要让观众等这半拍？</p><a data-sky-link href="#atlas">看这条经验怎么用到下一部片子　↗</a>`, `connect`)}
  <div data-part="publish">
  ${Io(`studio`)}
- <div class="delivery-note"><span>运营看板　/　2026.12.27</span><p>13 部作品在两个平台有 21 条发布记录，抖音 13 条，小红书 8 条。</p></div></div>
- <a class="creator-exit" href="#screening">05　去看屁屁的 13 部作品　↗</a>
+</div>
+ ${t(`04.4　/　双平台运营`, `<p>我在抖音和小红书分别排期，为同一部短片准备封面、标题和话题。《花盆一号》在 12 月 21 日发到抖音，第二天发到小红书。发完以后，我核对两个平台的作品页，把链接和日期记回工作台。</p><p>截至 2026 年 12 月 27 日，我发布了 13 部短片。抖音 13 条，小红书 8 条，共 21 条发布记录。放映室按作品去重，每部只放一次。</p>`, `creator`)}
+
+ <creator-links></creator-links>
+ <a data-study-link class="creator-exit" href="#screening">回放映室选一部　↑</a>
  </div>`,
-    6: `<div class="essay screening">
- ${mc(`05`, `导演 Skill　 /　 作品展`, `我给屁屁拍电影`, `我给家里的小狗屁屁拍动画。跑进游戏世界、跟扫地机器人打架、开着花盆去太空，它最惦记的还是一只鸡腿。下面是我发过的 13 部短片，站内静音播放。`)}
- ${ds}
- ${Io(`cinema`)}
- ${t(`怎么让屁屁看起来心虚`, `<p>分镜里，我给了三个动作。屁屁低头叼起鸡腿，嘴别松开，只有眼睛往镜头这边抬。停半拍，再把目光收回去。</p><p>我先拿掉灯光和布景。只看这三秒，要是还看不出它发现了我，就先改抬眼的时机。眼神对了，再把雪和灯笼加回来。</p>`)}
- <aside class="direction-notes"><div><small>导演 Skill　 /　 参考图</small><p>场景图定洞口的形状。</p><p>灯光图定冷暖光的位置。</p></div><p>写分镜时，我先用自己的话讲完这场戏。需要换机位，再查接戏规则。两张参考图里的洞口长得不一样，我就写清楚，哪张管形状，哪张只看光。</p></aside>
- ${t(`即梦　/　换个机位，<br>洞口还得对得上`, `<p>做《黑风山 PIPI 大王》的场景测试，我先选了 Gemini 的《铃响》，定下洞内暖灯、洞口冷光和角色配色。第二轮，我给导演 Skill、Gemini 和即梦同一份说明，拿到岩壁拱门、独立方门和天然洞口三种方案。我选了岩壁拱门，给前三集共用。</p><p>换机位时，我给即梦看同一张拱门参照，再写明上一镜结束时屁屁站在哪儿、朝哪边走。下一镜要接着走，衣角和光影可以自由变化。</p>`)}
- ${t(`可灵　/　屁屁这一撞`, `<p>《屁屁大战扫地机器人》里，我用可灵 4.5 做打斗。屁屁先伸爪扑空，接着干脆掉头用屁股撞。我把接触那一瞬间切成特写，接着拉远。鸡腿还在机器上，屁屁已经贴在墙上了。</p>` + lc)}
- ${t(`Vibe Coding　/　<br>跑进雪地，接着滑`, `<p>《屁屁穿越游戏宇宙》改编自浙大猫学长的 VibeMotion。我用 Antigravity 辅助修改 Three.js 里的场景和运动。在跑道尽头，屁屁穿过一道门，落到雪地上滑行。我对着过门前的最后几帧，调整它在下一镜出现的位置和速度。</p>` + uc)}
- ${location.search === `?from=films` ? `` : `<a class="creator-exit" href="films.html#creator">屁屁的 AI 工作室　·　平台主页和发布记录 ↗</a>`}
- </div>`,
+    6: `<div class="essay channel" data-part="business">
+ ${mc(`05`, `B 端　 /　 公司微信视频号`, `谦语千讯`, `我负责公司视频号的内容发布，也参与脚本、分镜和动画制作。部分短片由团队共同完成。讲一种原料时，我们先想，哪一个画面能让客户看懂它？`)}
+ <div data-channel-report></div></div>`,
     7: `<div class="essay star-case">
  ${Ks}
  ${Io(`atlas`)}
@@ -8685,7 +8789,7 @@ var gc = (e, t, n, r, i) =>
         )}</dl><p>能点开链接，还得确认下载到的是那一版文件。这批 531 条现行链接都通过了检查，文件大小、校验值和下载的附件都对得上。</p>`,
       checked: tc.checked,
     }),
-    5: Uo(gc, yc),
+    4: Uo(gc, yc),
   };
 function Cc(e) {
   let t = e.querySelectorAll(`[data-node]`);
@@ -8697,7 +8801,7 @@ function Cc(e) {
 }
 var wc = {
     journey: 2,
-    connect: 4,
+    connect: 5,
     skill: 2,
     proposal: 2,
     project: 3,
@@ -8705,15 +8809,9 @@ var wc = {
     desk: 3,
     search: 3,
     flow: 3,
-    select: 4,
-    review: 4,
-    publish: 4,
-    studio: 4,
-    light: 5,
-    routes: 5,
-    formula: 5,
-    evidence: 5,
-    site: 5,
+    select: 5, review: 5, publish: 5, studio: 5, making: 5, screening: 5, creator: 5,
+    light: 4, routes: 4, formula: 4, evidence: 4, site: 4, query: 4,
+    business: 6, months: 6, ranking: 6,
   },
   Tc = (e) => (Object.hasOwn(wc, e) ? wc[e] : -1),
   Ec = { 0: oc, 8: qo, 9: Jo };
@@ -8732,7 +8830,7 @@ function Oc(e, t, n, r) {
       .querySelectorAll(`[data-case]`)
       .forEach((e) => (e.onclick = () => n(+e.dataset.case))),
     e.querySelectorAll(`.proof-deck`).forEach(es),
-    t === 6 && fs(e.querySelector(`.projection`)),
+    t === 5 && fs(e.querySelector(`.projection`)),
     t === 7 && Js(e.querySelector(`.star-case`)));
   let i = (t) => e.querySelector(`[data-part="` + t + `"]`);
   (e.querySelectorAll(`[data-plan]`).forEach(zo),
@@ -8750,8 +8848,9 @@ function Oc(e, t, n, r) {
         },
       }),
       Cc(e)),
-    t === 4 && Fa(e.querySelector(`[data-splice]`)),
-    t === 5 && (Qs(i(`light`)), Ko(e)));
+    t === 6 && channelReport(e.querySelector("[data-channel-report]")),
+    t === 5 && Fa(e.querySelector(`[data-splice]`)),
+    t === 4 && (Qs(i(`light`)), Ko(e)));
 }
 function kc(e, t) {
   ((t === `proposal` || t === `skill`) &&
@@ -8759,6 +8858,7 @@ function kc(e, t) {
       .querySelector(`[data-series="research"]`)
       ?.selectPage?.(t === `proposal` ? `18` : `01`),
     (t = `skill`)),
+    t === "formula" && (e.querySelector(".assessment details").open=true),
     t === `evidence` && (t = `site`),
     t === `review` &&
       (e.querySelector(`[data-series="studio"]`)?.selectPage?.(`review`),
@@ -8779,6 +8879,7 @@ function kc(e, t) {
 }
 function Ac(e) {
   return {
+    channel: e.querySelector("[data-channel-report]")?.snapshot?.(),
     splice: e.querySelector(`[data-splice]`)?.snapshot?.(),
     lab: e.querySelector(`[data-lab]`)?.snapshot?.(),
     angle: e.querySelector(`.lamps input`)?.value,
@@ -8794,6 +8895,7 @@ function Ac(e) {
 }
 function jc(e, t) {
   if (!t) return;
+  if(t.channel)e.querySelector("[data-channel-report]")?.restore?.(t.channel);
   (t.splice != null && e.querySelector(`[data-splice]`)?.restore?.(t.splice),
     t.lab && e.querySelector(`[data-lab]`)?.restore?.(t.lab));
   let n = e.querySelector(`.lamps input`);
@@ -8961,9 +9063,9 @@ function Yc(e, t) {
       ``,
       `orca`,
       `materials`,
-      `direction`,
       `pearl`,
-      `screening`,
+      `direction`,
+      `business`,
       `atlas`,
       `resume`,
       `about`,
@@ -9004,13 +9106,13 @@ function Yc(e, t) {
     let t = ce(e);
     history.replaceState({ ...history.state, restoreArticle: t }, ``);
     let n = e.hash.slice(1),
-      r = n.startsWith(`study-`) ? n.slice(6) : ``,
+      r = n === "screening" ? n : n.startsWith(`study-`) ? n.slice(6) : ``,
       a = r ? Tc(r) : g.indexOf(n);
     if (a < 2) return;
     E(a, !1, r);
     let o = e.getAttribute(`data-film-cue`);
-    (a === 7 && [2,4].includes(t.id) && m.querySelector(t.id === 4 ? `[data-use="1"]` : `[data-use="3"]`)?.click(),
-      a === 6 && o !== null && m.querySelector(`.projection`)?.cue?.(o));
+    (a === 7 && [2,5].includes(t.id) && m.querySelector(t.id === 5 ? `[data-use="1"]` : `[data-use="3"]`)?.click(),
+      a === 5 && o !== null && m.querySelector(`.projection`)?.cue?.(o));
     let s = e.hasAttribute(`data-hpr-figure`) && r === `skill`;
     (s && ne(),
       history.replaceState(
@@ -9154,7 +9256,7 @@ function Yc(e, t) {
     (I(p, (V(p) + e + Ta.length) % Ta.length), a?.setShape(V(p)));
   }
   document.addEventListener("orbit-open",ev=>{if(V(f)===null)E(ev.detail)});function de() {
-    V(p) === 2 ? E(7) : E(V(p) === 0 ? 6 : V(p) === 1 ? 9 : 8);
+    V(p) === 2 ? E(7) : E(V(p) === 0 ? 5 : V(p) === 1 ? 9 : 8);
   }
   function fe(e) {
     V(d).chapter === `connect`
@@ -9307,7 +9409,7 @@ function Yc(e, t) {
         );
       return;
     }
-    let n = e.startsWith(`study-`) ? e.slice(6) : ``,
+    let n = e === "screening" ? e : e.startsWith(`study-`) ? e.slice(6) : ``,
       a =
         e === `atlas-themes` ? `themes` : e === `atlas-browse` ? `browse` : ``,
       o = a || e === `atlas-ai` ? 7 : n ? Tc(n) : g.indexOf(e);
@@ -9325,10 +9427,10 @@ function Yc(e, t) {
           }),
         E(o, !0, n),
         o === 7 &&
-          [2,4].includes(history.state?.fromArticle?.id) &&
-          m.querySelector(history.state.fromArticle.id === 4 ? `[data-use="1"]` : `[data-use="3"]`)?.click(),
+          [2,5].includes(history.state?.fromArticle?.id) &&
+          m.querySelector(history.state.fromArticle.id === 5 ? `[data-use="1"]` : `[data-use="3"]`)?.click(),
         n === `skill` && history.state?.figure && ne(),
-        o === 6 &&
+        o === 5 &&
           history.state?.cue &&
           m.querySelector(`.projection`)?.cue?.(history.state.cue)),
       a)
@@ -9373,12 +9475,18 @@ function Yc(e, t) {
                 I(l, Math.max(V(l), Math.min(96, Math.round(e * 96))), !0);
               },
               onReady: () => {
+                document.addEventListener('floe-jump',ev=>{
+                  if(V(f)!==null || !Number.isInteger(ev.detail) || ev.detail<0 || ev.detail>5)return;
+                  if(a?.finale)a.finale.flight=null;
+                  a?.navigate(ka[ev.detail])
+                });
                 (I(l, 100),
                   I(c, !0),
                   requestAnimationFrame(s),
                   i.open ? a?.setDetail(!0) : j());
               },
               onState: (e) => {
+                document.body.dataset.exhibit=e.chapter==='portfolio' && !e.transition && e.project<5 ? String(e.project+1) : '';
                 I(d, e, !0);
               },
               onError: t,
@@ -9745,4 +9853,3 @@ function Yc(e, t) {
   Wr(Yc, { target: document.getElementById(`app`) }),
   window.dispatchEvent(new Event(`ice-mounted`)));
 export { ja as i, ka as n, wa as r, Ma as t };
-

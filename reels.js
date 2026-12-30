@@ -41,3 +41,9 @@ const rows=Object.entries(pairs).map(([id,key])=>{
 const date=id.slice(0,10),title=id.slice(11)
 return {date,title,key,series:title.match(/^(陶俑|神经酰胺)/)?.[1]}
 }).sort((a,b)=>b.date.localeCompare(a.date))
+
+const metrics=[[10000,325],[4305,79],[3409,85],[3400,37],[3243,38],[2854,19],[2607,17],[2470,66],[2395,27],[2225,12],[1884,16],[1805,19],[1639,33],[1240,7],[1178,6],[1169,14],[1150,36],[1097,18],[1038,27],[1031,5],[1014,14],[972,29],[834,10],[769,5],[749,9],[719,7],[696,23],[627,3],[610,21],[588,6],[562,2],[554,9],[429,0],[281,5],[274,2],[243,1],[238,0]]
+const keys=Object.values(pairs)
+rows.forEach((r,i)=>{const [play,share]=metrics[keys.indexOf(r.key)];Object.assign(r,{play,share,i,month:r.date.slice(0,7)})})
+
+window.channelWorks=rows;

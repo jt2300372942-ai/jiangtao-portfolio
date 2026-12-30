@@ -178,7 +178,7 @@ function works(i,gal){
   put(g,new Round(.27,.054,.016,2,.007),metal(0xf5cf88),.32,.118,.181).rotation.x=.11;
  }else if(i===2)film(g);
  else if(i===3){
-  const drop=gal.exhibits[3].root.children[0].clone();drop.position.set(0,0,0);
+  const drop=gal.exhibits[2].root.children[0].clone();drop.position.set(0,0,0);
   drop.material=drop.material.clone();drop.material.metalness=.21;drop.material.clearcoat=1;drop.material.transmission=.72;drop.material.ior=1.42;drop.material.thickness=.58;drop.material.roughness=.127;
   drop.material.onBeforeCompile=s=>{
    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
@@ -457,8 +457,8 @@ class Halo {
 export class Mechanism{
  constructor(gal){
   this.gal=gal;this.group=new Group();this.group.visible=false;gal.scene.add(this.group);
-  this.items=Array.from({length:5},(_,i)=>works(i,gal));this.group.add(...this.items);
-  this.items.forEach(finish);pearls(gal.exhibits[5].root);
+  this.items=Array.from({length:5},(_,i)=>works([0,1,3,2,4][i],gal));this.group.add(...this.items);
+  this.items.forEach((item,i)=>finish(item,[0,1,3,2,4][i]));pearls(gal.exhibits[5].root);
   this.sun=new Sun(0xffd6a2,1.85);this.group.add(this.sun);
   const plate=this.plate=new Group();gal.exhibits[5].root.add(plate);
   const brass=grain(metal(0xc99751,.26)),edge=metal(0xf0bf78,.19);
@@ -537,9 +537,9 @@ export class Mechanism{
    obj.position.set(x+block.position.x,offset-Y*k+tilt*x,Z*k+block.position.z);
    obj.userData.mist.value=.84*(1-ease(-1,.59,k));
    obj.userData.key.value=gain;
-   obj.rotation.set([.12,.24,.1,-.16,.01][i]+.19*Math.sin(a+.6*i),
-     [.08,-.61,-.1,.03,-.06][i]-.48*Math.sin(a)+.106*Math.sin(t*.35+i),
-     [.26,.11,-.15,-.58,-.14][i]+.20*Math.sin(a+.8*i));
+   obj.rotation.set([.12,.24,-.16,.1,.01][i]+.19*Math.sin(a+.6*i),
+     [.08,-.61,.03,-.1,-.06][i]-.48*Math.sin(a)+.106*Math.sin(t*.35+i),
+     [.26,.11,-.58,-.15,-.14][i]+.20*Math.sin(a+.8*i));
    const diameter=(.516+.158*gain+.039*k)*(.54+.46*compact);
    obj.scale.setScalar(reveal*hold*diameter/obj.userData.size);
    obj.visible=reveal*hold>.001;

@@ -1463,33 +1463,18 @@ void main() {
     color=mix(grade(texture2D(uFrom,uv).rgb,uFromScene),grade(texture2D(uTo,uv).rgb,uToScene),p);
   }
   else if(uFromScene<.5) {
-    // A single refracting front opens out from the lamp. The two scenes never
-    // share a horizon. Use the existing frost field and post pass.
-    vec2 d=uv-.5;
-    vec2 q=d*vec2(uAspect,1.);
+    // The departing course and arriving crystal share a centre and a light.
+    vec2 d=uv-.5,q=d*vec2(uAspect,1.);
+    float wave=4.*p*(1.-p);
     float r=length(q);
-    float extent=.5*length(vec2(uAspect,1.));
-    float wave=smoothstep(.0,.44,p)*(1.-smoothstep(.50,1.,p));
-    float ice=texture2D(uFrost,uv*.94).r-.5;
-    float grain=noise(q*31.+ice*.6)-.5;
-    float face=r+(.085*ice+.042*grain)*wave;
-    float lip=face-mix(-.31,extent+.34,p);
-    float halo=exp(-abs(lip)*6.)*wave;
-    float flash=wave*(.38+.62*exp(-r*r*3.));
-    vec2 shift=d*(.13*halo+.17*flash)+(.012*halo)*vec2(ice,grain);
-    vec3 a=grade(texture2D(uFrom,uv-shift).rgb,0.);
-    vec3 b=grade(texture2D(uTo,uv+shift*.41).rgb,1.);
-    float iris=1.-smoothstep(-.27,.27,lip);
-    color=mix(a,b,mix(iris,smoothstep(.26,.68,p),.62)*(smoothstep(.05,.37,p)));
-    float fog=wave*(.69+.11*ice+.08*grain);
-    color=mix(color,vec3(.31,.385,.50)+.09*ice,fog);
-    vec2 flake=q*36./(1.+p*.66);
-    vec2 cell=floor(flake);
-    float point=hash(cell);
-    vec2 dust=fract(flake)-vec2(.2+.6*point,.22+.5*fract(point*71.));
-    color+=vec3(.62,.84,1.)*wave*step(.926,point)*(1.-smoothstep(.01,.074,length(dust)));
-    color+=mix(vec3(1.,.65,.32),vec3(.54,.77,1.),smoothstep(.1,.53,p))
-           *(flash*.20+halo*(.24+.23*grain)+exp(-r*5.)*wave*.21);
+    float edge=smoothstep(.09,.47,r);
+    float ice=texture2D(uFrost,uv*.79).r-.5;
+    float w=clamp(p+wave*(edge*.21-.015+.27*ice),0.,1.);
+    vec3 a=grade(texture2D(uFrom,uv-d*wave*(.029+.025*ice)).rgb,0.);
+    vec3 b=grade(texture2D(uTo,uv+d*wave*.026).rgb,1.);
+    vec3 rays=vec3(.38,.58,.82)*exp(-r*3.7)*(.94+.42*ice);
+    float glint=exp(-abs(q.y-.26*q.x-.11)*48.-r*3.);
+    color=mix(a,b,smoothstep(.025,.98,w))+wave*(rays+glint*vec3(.4,.33,.21));
   }
   else {
     // The last exhibit has already lifted away. Only its background
@@ -1573,7 +1558,7 @@ void main() {
 `,
   Xe = `
 uniform sampler2D uMap;
-uniform float uFog,uNight,uBuild,uHome;
+uniform float uFog,uNight,uBuild,uHome; uniform sampler2D uCleanSnow;
 uniform float uEdge;
 uniform float uTime;
 uniform float uGround;
@@ -1584,6 +1569,7 @@ varying vec3 vSlope;
 ${qe}
 void main() {
   vec3 color=texture2D(uMap,vUv).rgb;
+  if(uGround>.5 && uNight>.0)color=mix(color,texture2D(uCleanSnow,vUv).rgb,smoothstep(.025,.285,uNight));
   float depth=smoothstep(14.,98.,vDepth);
   float valley=1.-smoothstep(-2.,8.,vWorld.y);
   float haze=clamp(.079*uFog+depth*.58+valley*smoothstep(18.,39.,vDepth)*.24,0.,.87);
@@ -1702,13 +1688,26 @@ void main() {
   vTile=chosen*uEdge;
   float hover=(1.-smoothstep(1.1,3.2,distance(centr,vec3(-1.3,1.6,.6))))*.16*uEdge;
   float idle=(sin(uTime*0.65+rand.x*7.0)*0.5+0.5)*0.052*uMotion;
-  float displacement=((hover+idle)*(1.-chosen*uEdge)+uExplode*0.7)*high;
-  vDisplacement=displacement+tile.w;
+  
+  // One rigid transformation per mesh island. Each course leaves its own seam.
+  float seed=fract(52.982*fract(batchId*.06711056+.005837));
+  float zeta=fract(batchId*.618034);
+  float leader=1.-step(.1,abs(batchId-44.));
+  float t=uExplode;
+  float releaseAt=.027+.116*(1.-smoothstep(-.2,3.3,centr.y))+.048*seed;
+  float fly=smoothstep(releaseAt,.84+.14*zeta,t);
+  float thrust=smoothstep(releaseAt,releaseAt+.42,t);
+  float spin=fly*(.5+zeta);
+  float displacement=(hover+idle)*(1.-chosen*uEdge)*high*(1.-thrust);
+  float catchUp=leader*smoothstep(.16,.71,t);
+  
+  vDisplacement=displacement+tile.w+thrust*.37;
   vec3 local=position-centr;
   float mid=0.;
   float crown=batchId==63.?-1.:batchId==64.?1.:0.;
   float tilt=mid*.41+crown*.25;
   mat3 turn=rotateY(vDisplacement*(rand.z-.5)-mid*.48*uEdge)*rotateZ(vDisplacement*(rand.x-.5)+tilt*uEdge);
+  turn=rotateY((seed-.41)*spin*2.1-.38*catchUp)*rotateZ((zeta-.5)*fly*2.38+catchUp*1.18)*turn;
   local=turn*local;
   vIceNormal=mat3(modelMatrix)*turn*normal;
   vec3 pos=local+centr*(1.0+displacement)+tile.xyz;
@@ -1726,13 +1725,38 @@ void main() {
   float relay=uSource.w<0.?0.:smoothstep(.0,.19,uSource.w-delay)*(1.-smoothstep(.27,.86,uSource.w-delay));
   float push=uSource.w<0.?0.:step(travel,.025)*smoothstep(.0,.22,uSource.w);
   vTransfer=vec3(localHit,relay*uEdge,push*uEdge);
+  if(t>.015){
+    vec3 arm=centr-vec3(0.,0.,-.74);
+    vec2 ray=normalize(arm.xz+.02);
+    vec2 radial=arm.xz+ray*(.53*thrust+fly*(2.2+seed*2.8));
+    vec3 move=rotateY(fly*(.44+.36*zeta))*vec3(radial.x,0.,radial.y);
+    pos.xz+=move.xz-arm.xz;
+    pos.y+=thrust*(.77+seed*.36)+fly*(5.6+zeta*4.+centr.y*.6);
+    // Push the peripheral bricks out past the lens, leaving an aperture.
+    vec3 view=mat3(modelViewMatrix)*(pos-local)+modelViewMatrix[3].xyz;
+    vec2 away=normalize(view.xy+vec2(.22+seed,.41+zeta));
+    view.xy+=away*(1.-leader)*smoothstep(.38,.96,t)*(9.+5.*seed);
+    view.y-=leader*fly*3.6;
+    float aspect=projectionMatrix[1][1]/projectionMatrix[0][0];
+    float factor=mix(.57,1.,smoothstep(.46,1.05,aspect));
+    vec3 focus=vec3(-.18*(1.-catchUp),-.05*(1.-catchUp),-mix(7.,3.32,smoothstep(.29,.97,t))*projectionMatrix[1][1]/(3.62*factor));
+    local*=mix(vec3(1.),vec3(1.,.81,1.015),catchUp);
+    mat3 viewAxes=mat3(modelViewMatrix);
+    mat3 roll=rotateZ(-2.03*catchUp);
+    vec3 offset=roll*viewAxes*local;
+    local=offset*viewAxes;
+    vIceNormal=(roll*viewAxes*vIceNormal)*viewAxes;
+    vec3 eye=mix(view,focus,catchUp);
+    vec3 v=eye-modelViewMatrix[3].xyz;
+    pos=vec3(dot(v,modelViewMatrix[0].xyz),dot(v,modelViewMatrix[1].xyz),dot(v,modelViewMatrix[2].xyz))+local;
+  }
   vWorld=(modelMatrix*vec4(pos,1.0)).xyz;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);
 }
 `,
   Qe = `
 uniform sampler2D uMap;
-uniform sampler2D uExplodedMap;
+uniform sampler2D uExplodedMap; uniform float uExplode;
 uniform float uEdge;
 uniform float uNight;
 varying vec3 vIceNormal,vIceCoord;
@@ -1878,11 +1902,73 @@ void main() {
     color=mix(chalk,color,smoothstep(-.10,.12,brush));
     color+=vec3(.76,.9,1.)*exp(-abs(brush)*9.)*(.74+.56*rim);
   }
+  float frost=smoothstep(.08,.46,uExplode);
+  float edge=pow(rim,2.)+.46*smoothstep(.72,.99,vEmission);
+  float sunlit=max(.0,dot(N,normalize(vec3(.36,.71,.64))));
+  color=mix(color,color*vec3(.60,.77,.98)+vec3(.32,.47,.66)*edge+vec3(.21,.18,.14)*sunlit*sunlit,frost);
+  color+=vec3(.53,.74,1.)*exp(-8.*abs(uExplode-.195+.034*vIceCoord.y))*edge;
+  if(uExplode>.18){
+    vec2 q=(vIceCoord.xy+vIceCoord.z*vec2(.83,.2))*4.;
+    float veins=sin(q.y+.42*sin(q.x*1.11)+.3*cos(q.y*2.1));
+    float facet=smoothstep(.4,.99,veins)*(.3+.7*sunlit);
+    float sweep=exp(-abs(vIceCoord.y-.55*vIceCoord.x-4.7*uExplode)*11.);
+    color+=frost*(vec3(.034,.066,.10)*facet+vec3(.21,.31,.45)*sweep);
+    color+=vec3(.83,.65,.39)*sweep*(.3+edge);
+    vec2 chip=vec2(dot(vIceCoord,vec3(.8,.13,.46)),dot(vIceCoord,vec3(.22,-.88,.46)))*84.;
+    chip+=sin(chip.yx*.67)*.72;
+    vec3 jitter=fract(floor(chip).xyx*vec3(.1031,.1030,.0973));
+    jitter+=dot(jitter,jitter.yzx+33.33);
+    float speck=fract((jitter.x+jitter.y)*jitter.z);
+    color+=smoothstep(.54,.82,uExplode)*(.092*speck+.54*step(.972,speck)*exp(-18.*dot(fract(chip)-.5,fract(chip)-.5)))*vec3(.64,.86,1.);
+    color+=smoothstep(.58,.83,uExplode)*vec3(.10,.17,.26)*(.3+rim);
+  }
   vec3 door=vWorld-vec3(0.,.52,2.77);
   color+=vec3(.36,.14,.022)*exp(-dot(door,door)*.92)*(.4+.6*shell)*smoothstep(.42,.55,uBuild);
   gl_FragColor=vec4(color,1.0);
 }
 `;
+// A single point draw. Seed every trajectory from a vertex on the original ice.
+function makeSpindrift(house){
+  const attrs=house.geometry.attributes, N=matchMedia('(pointer:coarse)').matches?1050:2100;
+  const g=new A(),xyz=new Float32Array(N*3),rnd=new Float32Array(N*3)
+  let seed=2309
+  const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  for(let i=0;i<N;i++){
+    const n=Math.floor(next()*attrs.position.count)
+    xyz.set([attrs.position.getX(n),attrs.position.getY(n),attrs.position.getZ(n)],i*3)
+    rnd.set([next(),next(),next()],i*3)
+  }
+  g.setAttribute('position',new j(xyz,3))
+  g.setAttribute('salt',new j(rnd,3))
+  const cloud=new d(g,new M({
+    uniforms:{lift:house.material.uniforms.uExplode},
+    transparent:true,depthWrite:false,
+    vertexShader:`
+      attribute vec3 salt;uniform float lift;varying vec2 dust;
+      void main(){
+        float t=max(0.,lift-.09-salt.x*.24);
+        float life=t/(.46+.42*salt.z);
+        float angle=salt.y*6.283+t*1.4;
+        vec3 p=position;
+        p.xz+=t*(1.+salt.y*8.)*vec2(sin(angle),cos(angle));
+        p.y+=t*(4.+salt.z*14.)-t*t*7.;
+        float alpha=smoothstep(.0,.14,life)*(1.-smoothstep(.46,1.,life));
+        dust=vec2(alpha*(.28+.66*salt.y),salt.z);
+        vec4 v=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*v;
+        gl_PointSize=clamp((18.+salt.z*salt.z*60.)/max(2.,-v.z),1.3,7.);
+      }`,
+    fragmentShader:`
+      varying vec2 dust;
+      void main(){
+        vec2 p=gl_PointCoord-.5;
+        float a=1.-smoothstep(.02,.47,abs(p.x)+.69*abs(p.y));
+        gl_FragColor=vec4(mix(vec3(.57,.78,1.),vec3(1.,.92,.79),pow(dust.y,10.)),a*dust.x);
+      }`
+  }))
+  cloud.frustumCulled=false
+  return cloud
+}
 function $e(e, t = !1) {
   let n = new l(
     new le(700, 16, 12),
@@ -1984,7 +2070,7 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
               uFog: { value: t },
               uEdge: this.spill,
               uTime: { value: 0 },
-              uGround: { value: n },
+              uGround: { value: n }, uCleanSnow:{value:s},
             },
             vertexShader: Ye,
             fragmentShader: Xe,
@@ -2044,7 +2130,7 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
         }),
       )),
         (this.igloo.frustumCulled = !1),
-        this.scene.add(this.igloo),
+        this.scene.add(this.igloo),this.spindrift=makeSpindrift(this.igloo),this.scene.add(this.spindrift),
         (this.wire = new l(
           i,
           new M({
@@ -2084,7 +2170,7 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
         Math.min(1, (e - this.startTime) / 3.12),
       ));
       ((this.reveal.value = o.smootherstep(s, 0.14, 1)),
-        this.squalls.update(e, n, s, a),
+        this.squalls.update(e, n, s, a),this.spindrift.visible=!!a && n>.07 && n<.954,
         this.mist.forEach((e) => (e.visible = s > 0.65)));
       let c = o.smoothstep(n, 0.08, 0.9);
       ((this.dome.material.uniforms.uDark.value = c),
@@ -2095,7 +2181,7 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
         (this.igloo.material.uniforms.uTime.value = e * a),
         (this.igloo.material.uniforms.uMotion.value = a),
         (this.igloo.material.uniforms.uExplode.value =
-          n ** 2 * 0.9 * a * (1 - o.smoothstep(n, 0.43, 0.72))),
+          o.clamp(n*1.12,0,1)*a),
         (this.air.value =
           o.smoothstep(s, 0.71, 0.97) * (1 - o.smoothstep(n, 0.24, 0.62))));
       let l = (1 - this.reveal.value) * a,
@@ -2140,17 +2226,13 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
         (this.cameraTarget.y -= h * 0.16));
       let g = 1 - o.smoothstep(this.camera.aspect, 0.48, 0.85);
       this.cameraTarget.z += g * 0.72;
-      let _ = n * 0.24,
-        v = a * o.smoothstep(_, 0.061, 0.163),
-        y = a * o.smoothstep(_, 0.092, 0.222);
-      ((this.camera.position.x *= 1 - 0.44 * v),
-        (this.camera.position.y +=
-          (2.34 - this.camera.position.y) * o.smoothstep(_, 0.07, 0.193) * a),
-        (this.camera.position.z += (11.6 - this.camera.position.z) * y),
-        this.cameraTarget.lerp(
-          this.landing.set(0, 1.25, 1.84),
-          a * o.smoothstep(_, 0.068, 0.184),
-        ),
+      const lift=a*o.smootherstep(n,.03,.93);
+      this.camera.position.x+=lift*6.52;
+      this.camera.position.z-=lift*6.28;
+      this.camera.position.y-=lift*1.81;
+      this.cameraTarget.y+=lift*4.12;
+      this.cameraTarget.z-=lift*g*.72;
+      (
         this.camera.lookAt(this.cameraTarget),
         this.horizon(s));
       let b =
@@ -3238,7 +3320,7 @@ var gt = class {
               roughness: 0.176,
               metalness: 0.02,
               transmission: 0.92,
-              thickness: n % 2 ? 0.34 : 0.49,
+              thickness: [1,2,5].includes(n) ? 0.34 : 0.49,
               ior: 1.28,
               envMapIntensity: 1.24,
               normalMap: i,
@@ -3255,10 +3337,10 @@ var gt = class {
             let d = new a(),
               f = new l(c, u);
             ((f.name = `project-${n}`), d.add(f));
-            let p = ft(n, n === 2 ? this.actor : void 0);
+            let p = ft([0,1,3,2,4,5][n], n === 3 ? this.actor : void 0);
             ((this.exhibits[n] = p),
               d.add(p.root),
-              (this.rims[n] = mt(d, c, u, n)),
+              (this.rims[n] = mt(d, c, u, [0,1,3,2,4,5][n])),
               (this.groups[n] = d),
               this.scene.add(d));
           }),
@@ -3268,12 +3350,12 @@ var gt = class {
     setActor(e) {
       e &&
         e !== this.actor &&
-        (this.exhibits[2] || this.actor?.dispose?.(),
+        (this.exhibits[3] || this.actor?.dispose?.(),
         (this.actor = e),
-        this.exhibits[2] &&
-          (this.exhibits[2].dispose(),
-          (this.exhibits[2] = ft(2, e)),
-          this.groups[2].add(this.exhibits[2].root)));
+        this.exhibits[3] &&
+          (this.exhibits[3].dispose(),
+          (this.exhibits[3] = ft(2, e)),
+          this.groups[3].add(this.exhibits[3].root)));
     }
     setDetail(e, t) {
       ((this.resume =
@@ -3317,7 +3399,7 @@ var gt = class {
           f = Math.min(1, Math.abs(d) * 1.75 + this.approach);
         t.position.set(
           d * 0.51,
-          -d * l - (this.approach * 3.46) / this.camera.zoom,
+          -d * l - (this.approach * .065) / this.camera.zoom,
           -f * 0.88,
         );
         let p = n === this.selected ? s.strength : 0;
@@ -3325,8 +3407,8 @@ var gt = class {
           (this.rims[n].draw(1 - Math.sqrt(f), s.ray, p),
           t.rotation.set(
             0.08 + Math.sin(e * 0.22) * 0.05 * a,
-            (n % 2 == 0 ? -0.25 : 0.19) +
-              Math.sin(e * 0.16) * (n % 2 ? 0.075 : 0.115) * a +
+            ([0,3,4].includes(n) ? -0.25 : 0.19) +
+              Math.sin(e * 0.16) * ([1,2,5].includes(n) ? 0.075 : 0.115) * a +
               r.x * 0.095 * a,
             -0.1 + r.y * 0.05 * a,
           ),
@@ -3334,13 +3416,13 @@ var gt = class {
           (t.rotation.z += 0.13 * d - 0.1 * this.approach),
           n === this.selected)
         ) {
-          let e = n === 2 ? 0.54 : n === 3 ? 0.8 : 1;
+          let e = n === 3 ? 0.54 : n === 2 ? 0.8 : 1;
           ((t.rotation.y += s.tilt.x * 0.235 * e),
             (t.rotation.x -= s.tilt.y * 0.16 * e),
             (t.rotation.z -= s.tilt.x * 0.039 * e));
         }
         if (
-          (t.scale.setScalar(1 + this.detail.value * 0.074 + p * 0.031),
+          (t.scale.setScalar((1-.21*this.approach)*(1 + this.detail.value * 0.074 + p * 0.031)),
           this.depart > 0 &&
             ((t.position.y += (this.depart * 4.68) / this.camera.zoom),
             (t.position.z -= this.depart * 0.96),
@@ -3444,26 +3526,13 @@ var gt = class {
                 (1 + e * 0.23) +
                 `)`),
                 (h.style.opacity = String(
-                  0.43 * E(S, 0, 0.14) * (1 - 0.71 * E(t, 0.42, 1)),
+                  0.16 * E(S, 0, 0.18) * (1 - E(t, 0.4, 1)),
                 )));
             }
             m.forEach((e, n) => {
-              let r = n ? `JT / COLLECTION` : m[0].textContent || Ae[T].code,
-                i = E(t, n ? 0.28 : 0.13, n ? 0.96 : 0.72);
-              if (i >= 1) {
-                e.removeAttribute(`data-read`);
-                return;
-              }
-              let a = Math.floor(S * 18),
-                o = r.replace(/[^A-Z0-9]/g, ``) + Ae[T].code.slice(0, 2);
-              e.dataset.read = r
-                .split(``)
-                .map((e, t) =>
-                  e === ` ` || e === `/` || t < i * r.length
-                    ? e
-                    : o[(a * 3 + t * 7 + T) % o.length],
-                )
-                .join(``);
+              e.removeAttribute("data-read");
+              e.style.opacity=String(E(t,.07,.46));
+              e.style.clipPath="inset(0 "+(100*(1-E(t,.05,.58)))+"% 0 0)";
             });
           }
           if (D === 40 && !o) {
@@ -3565,7 +3634,7 @@ var gt = class {
     dispose() {
       (L.killTweensOf(this.detail),
         this.environment?.dispose(),
-        this.exhibits[2] || this.actor?.dispose?.(),
+        this.exhibits[3] || this.actor?.dispose?.(),
         this.exhibits.forEach((e) => e.dispose()),
         tt(this.scene));
     }
@@ -4626,9 +4695,8 @@ var Ot = class {
   postCamera = new n(-1, 1, 1, -1, 0, 1);
   scroll = { value: 0 };
   fraction = 0;
-  inside = !1;
-  turnAt = 0;
-  gate = 0;
+
+
   // The Atlas gallery position is the only orbital stop. The remaining
   // distance is a continuous passage to the centre, then the portrait.
   route(x, inverse=false) {
@@ -4641,30 +4709,7 @@ var Ot = class {
     if(x<=(inverse?hole:5.38))return segment(end,5.38,start,hole);
     return segment(5.38,size,hole,1);
   }
-  crossing(e, t) {
-    let n = ke(this.route(this.fraction));
-    this.inside
-      ? ((this.turnAt = Math.max(this.turnAt, n)),
-        (n <= 0.18 || (n < 0.197 && this.turnAt - n > 0.011)) &&
-          ((this.inside = !1), (this.turnAt = n)))
-      : ((this.turnAt = Math.min(this.turnAt, n)),
-        (n >= 0.207 || (n > 0.19 && n - this.turnAt > 0.011)) &&
-          ((this.inside = !0), (this.turnAt = n)));
-    let r = 0.149,
-      i = 0.233;
-    if (e <= r || e >= i) return ((this.gate = +(e >= i)), e);
-    let a = (e - r) / 0.08400000000000002;
-    return (
-      this.reduced
-        ? (this.gate = Number(this.inside))
-        : this.inside
-          ? ((this.gate = Math.min(1, this.gate + t / 0.418)),
-            n >= i && (this.gate = Math.max(this.gate, a)))
-          : ((this.gate = Math.max(0, this.gate - t / 0.418)),
-            n <= r && (this.gate = Math.min(this.gate, a))),
-      o.lerp(r, i, this.gate)
-    );
-  }
+
   restoreFrame = 0;
   restorePending = !1;
   stopRestore = () => {
@@ -4712,7 +4757,7 @@ var Ot = class {
   travel = 0;
   skipIntro = () => {
     if (!this.ready) return;
-    (this.options.host.classList.remove(`drawing`), this.hero.finishIntro());
+    (this.options.host.classList.remove(`drawing`), this.mobileActive=performance.now(),this.hero.finishIntro());
     let e = this.material.uniforms.uIntro;
     e.value < 1 && (L.killTweensOf(e), (e.value = 1));
   };
@@ -4732,6 +4777,7 @@ var Ot = class {
   frameTimes = [];
   detailOpen = !1;
   idleSince = 0;
+  handheld = matchMedia("(pointer:coarse)").matches || innerWidth<700;
   low =
     navigator.hardwareConcurrency <= 4 || (navigator.deviceMemory ?? 8) <= 4;
   lastRender = -1;
@@ -4743,8 +4789,8 @@ var Ot = class {
       (this.reduced = t.reduced),
       (this.pixelRatio = Math.min(
         devicePixelRatio,
-        this.low ? 1 : innerWidth < 700 ? 1.45 : 1.3,
-        Math.sqrt(28e5 / (innerWidth * innerHeight)),
+        this.low ? 1 : this.handheld ? 1.28 : 1.3,
+        Math.sqrt((this.handheld?58e4:28e5) / (innerWidth * innerHeight)),
       )),
       (this.renderer = new ae({
         antialias: !1,
@@ -4959,6 +5005,11 @@ var Ot = class {
   }
   render = () => {
     if (!this.ready || this.disposed || !this.visibility) return;
+    if(this.handheld && this.frame>12 && !this.dirty && !this.detailOpen && this.lastRender===this.scroll.value &&
+       !this.finale?.flight && performance.now()-this.mobileActive>2700 &&
+       (this.scroll.value<.001 || (this.gallery.selected!==5 && this.scroll.value<.44)) &&
+       performance.now()/1000-this.lastTime<.031)return;
+    if(this.frame<3 || this.dirty || this.lastRender!==this.scroll.value || !this.hero || this.hero.build.value<.999)this.mobileActive=performance.now();
     let e = performance.now() / 1e3;
     if (
       (this.detailOpen &&
@@ -4978,7 +5029,7 @@ var Ot = class {
     let t = Math.min(e - this.lastTime, 0.05);
     ((this.lastTime = e),
       this.pointer.lerp(this.pointerTarget, 1 - Math.exp(-t * 8)));
-    let n = this.crossing(ke(this.route(this.scroll.value)), t),
+    let n = ke(this.route(this.scroll.value)),
       r = je(this.route(this.scroll.value));
     if (
       (n >= 0.16 && (this.hero.guide.leave(), this.hero.notes.hide()),
@@ -5005,7 +5056,7 @@ var Ot = class {
       s = Math.min(i - 1, Math.floor(a));
     ((this.galleryPose = o.lerp(R[s], R[s + 1], a - s)),
       (this.gallery.travel = this.travel),
-      (this.gallery.approach = this.reduced ? 0 : 1 - W(0.189, 0.228, n)),
+      (this.gallery.approach = this.reduced ? 0 : 1 - W(0.158, 0.24, n)),
       (this.gallery.selected = r),
       (this.gallery.depart = 0),
       this.lastGallery !== this.galleryPose &&
@@ -5074,6 +5125,10 @@ var Ot = class {
         (n < 0.16 && this.hero.guide.near) || p >= 0 ? `pointer` : ``),
       this.renderer.setRenderTarget(null),
       this.composer.render());
+    const liftStage=n>.032 && n<.224;
+    if(liftStage!==this.lifting){
+      this.lifting=liftStage;document.body.classList.toggle('lift-stage',liftStage)
+    }
     let m = {
         chapter:
           n < 0.2 || (ending && this.finale.p>.991)
@@ -5102,7 +5157,7 @@ var Ot = class {
         (this.renderer.domElement.dataset.progress = n.toFixed(3)));
     }
     this.frame > 55 &&
-      this.frame < 900 &&
+      !this.finale?.flight && (performance.now()-this.mobileActive<2000 || !this.handheld) &&
       this.frame % 6 == 0 &&
       !this.reduced &&
       !this.detailOpen &&
@@ -5116,6 +5171,7 @@ var Ot = class {
   };
   stepGallery(e) {
     if (!this.ready || this.detailOpen || this.disposed) return;
+    if(this.finale)this.finale.flight=null;
     let t = R.length,
       n = (je(this.route(this.scroll.value)) + e + t) % t,
       r = R[n];
@@ -5134,6 +5190,10 @@ var Ot = class {
       (this.dirty = !0));
   }
   navigate(e) {
+    if(this.finale && !this.reduced && (this.route(this.scroll.value)<.20 || e===0) && e<=.59){
+      this.skipIntro();this.finale.glide(this.route(e,true),Math.sign(e-this.route(this.scroll.value)),true);return;
+    }
+    if(this.finale)this.finale.flight=null;
     this.stopRestore();
     let t = this.options.journey.offsetHeight - innerHeight;
     window.scrollTo({
@@ -5159,6 +5219,7 @@ var Ot = class {
   }
   onPointerMove = (e) => {
     if (!this.detailOpen && e.isPrimary) {
+      this.mobileActive=performance.now();
       if (
         ((this.hero.tracking =
           e.pointerType !== `touch` && e.target === this.renderer.domElement),
@@ -5252,6 +5313,8 @@ var Ot = class {
     this.dirty = !0;
     let e = this.options.host.clientWidth || innerWidth,
       t = this.options.host.clientHeight || innerHeight;
+    if(this.viewW===e&&this.viewH===t&&this.lastDpr===this.pixelRatio&&this.ready)return;
+    this.lastDpr=this.pixelRatio;
     this.material.uniforms.uAspect.value = e / t;
     let n = Math.max(1, this.options.journey.offsetHeight - innerHeight),
       r =

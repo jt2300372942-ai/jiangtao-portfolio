@@ -7,9 +7,9 @@ const smooth = (a, b, x) => {
 const names = [
   "多智能体协作",
   "原料工作台",
-  "自媒体工作台",
-  "珠光研究",
-  "屁屁放映室",
+  "产品研究与交互可视化",
+  "屁屁的 AI 工作室",
+  "谦语千讯",
   "下一部作品",
   "知识星图",
   "关于我",
@@ -17,9 +17,9 @@ const names = [
 const copy = [
   "调研提案先试排封面、数据页和品牌页。我看过这三页，再让 AI 排完整份。",
   "同事只记得成分名，也能搜到文件正文，再按产品打包取件。",
-  "我会同时选几段素材，把想借用的动作、光线和机位写进同一份创作简报。",
-  "我把珠光亮度和析出分开打分，留给技术部决定下一轮先调哪项。",
+  "用神经酰胺 NP 的功效曲线查每个时间点，转动光源看珠光水的反光。",
   "《重庆日落》里，先看见玻璃上的屁屁，列车驶出隧道，江面才亮起来。",
+  "在公司视频号里，我们拍下油水混合的过程，也把神经酰胺拆成系列短片。",
   "",
   "我把收藏的案例和自己的改稿记录放在一起。选片时能找回喜欢的镜头，给 AI 布置任务时也能说清上次为什么改。",
   "我是江涛。开头说的「另一个我」，就是 AI。\n我们一起搭了座冰屋，造了你眼前这片银河。",
@@ -247,7 +247,7 @@ export class Finale {
          ev.touches.length!==1 || window.visualViewport?.scale>1.01)return;
       const dy=s.finger-ev.touches[0].clientY,dx=s.x-ev.touches[0].clientX;
       const pos=s.y/engine.extent*8.2;
-      if((pos>=3.465 || (pos>=3.025 && dy>0)) && Math.abs(dy)>Math.max(3,Math.abs(dx)*1.1)){
+      if((pos>0 || dy>0) && Math.abs(dy)>Math.max(3,Math.abs(dx)*1.1)){
         ev.preventDefault();s.final=true;
       }
     };
@@ -259,9 +259,9 @@ export class Finale {
       if(!s || engine.detailOpen || engine.reduced || window.visualViewport?.scale>1.01)return;
       const dy=s.finger-ev.changedTouches[0].clientY,dx=s.x-ev.changedTouches[0].clientX;
       if(Math.abs(dy)<=Math.max(18,Math.abs(dx)*1.1))return;
-      if(s.final){
+      if(s.final || (s.y>0 || dy>0)){
         if(ev.cancelable)ev.preventDefault();
-        this.advance(Math.sign(dy),s.y/engine.extent*8.2);
+        this.step(Math.sign(dy),s.y/engine.extent*8.2);
       }else if(dy>0 && s.y<3.465*engine.extent/8.2){
         this.fling={until:performance.now()+1000};
       }
@@ -327,6 +327,45 @@ export class Finale {
     requestAnimationFrame(step);
     return true;
   }
+  // Gesture endpoints in the same coordinate system as the gallery.
+  step(dir,pos){
+    const e=this.e;
+    if(pos>=3.465 || (dir>0 && pos>=3.025))return this.advance(dir,pos);
+    if(this.flight?.dir===dir)return true;
+    if(this.flight && this.flight.origin!=null)return this.glide(this.flight.origin,dir,true);
+    const stops=[0,.235,.305,.375,.445,.515,.585].map(x=>e.route(x,true));
+    const q=pos/8.2;
+    const dest=dir>0?stops.find(t=>t>q+.008):stops.reverse().find(t=>t<q-.008);
+    return this.glide(dest??0,dir);
+  }
+  glide(dest,dir,explicit=false){
+    const e=this.e;
+    if(!explicit && this.flight?.dir===dir)return true;
+    const start=scrollY/e.extent;
+    const opening=Math.min(start,dest)<e.route(.20,true);
+    const ms=opening?Math.max(360,Math.min(1510,Math.abs(dest-start)*8670)):375;
+    const shot=this.flight={dir,origin:start,to:dest,started:performance.now()};
+    this.fling=null;
+    e.skipIntro();
+    e.stopRestore();
+    const tick=now=>{
+      if(this.flight!==shot)return;
+      if(e.detailOpen||e.disposed||e.reduced){this.flight=null;return}
+      let t=Math.min(1,Math.max(0,(now-shot.started)/ms));
+      const k=opening?(t*t*(3-2*t)*.27+t*.73):1-(1-t)**3;
+      const x=start+(dest-start)*k;
+      this.move(x*e.extent);
+      e.observeScroll();
+      e.trigger.update();
+      e.trigger.getTween()?.progress(1);
+      e.scrollTween.progress(x);
+      if(t>=1)e.dirty=true;
+      if(t<1)requestAnimationFrame(tick);
+      else this.flight=null;
+    }
+    requestAnimationFrame(tick);
+    return true;
+  }
   wheel(ev){
     const h=this.e.extent/8.2;
     const d=ev.deltaY*(ev.deltaMode===1?16:ev.deltaMode===2?h:1);
@@ -337,6 +376,12 @@ export class Finale {
     const y=scrollY, lo=3.465*h;
     if(fresh){this.intent=0;this.fling=null;this.consumed=false}
     if(this.consumed){ev.preventDefault();return true}
+    if(y<lo && (dir>0 || y>0 || this.flight)){
+      ev.preventDefault();
+      this.intent=(this.intent||0)+Math.abs(d);
+      if(this.intent>=4){this.consumed=true;this.step(dir,y/h)}
+      return true;
+    }
     // A fresh swipe on the projector should arrive at the close-up too.
     if(fresh)this.fromFifth=dir>0 && y>=3.025*h && y<lo;
     if(y>=lo || this.flight || this.fromFifth){

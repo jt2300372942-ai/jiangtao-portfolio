@@ -62,13 +62,26 @@ a.textAlign='center';a.textBaseline='middle';a.font='500 21px Consolas,monospace
 a.fillStyle='#c8e7ff'
 for(let i=0;i<2;i++)a.fillText(glyphs[i],i*32+16,16)
 // Cache a turbulent bank of windblown snow. Warp the noise by altitude.
+let snowField,figures=[]
 function clouds(){
+ const W=min(416,Math.ceil(w*.41)),H=min(288,Math.ceil(h*.4))
+ const key=W+':'+H+':'+narrow
+ if(snowField?.key===key){
+   const {out,neutral}=snowField,d=out.data
+   for(let j=0;j<d.length;j+=4){
+     const y=neutral[j>>2]
+     d[j]=y+baseTint[0];d[j+1]=y+baseTint[1];d[j+2]=y+baseTint[2]
+   }
+   cloud.putImageData(out,0,0)
+   return
+ }
+ sky.width=W;sky.height=H
  const grid=Float32Array.from({length:65536},random)
  function noise(x,y){
   const i=floor(x),j=floor(y),s=smooth(x-i),t=smooth(y-j),k=(i+j*256)&65535
   return (grid[k]*(1-s)+grid[(k+1)&65535]*s)*(1-t)+(grid[(k+256)&65535]*(1-s)+grid[(k+257)&65535]*s)*t
  }
- const W=sky.width=min(824,Math.ceil(w*.62)),H=sky.height=min(580,Math.ceil(h*.6))
+ const neutral=new Uint8Array(W*H)
  const out=cloud.createImageData(W,H),data=out.data
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i/W,y=j/H,b=4*(x-.53)**2
@@ -79,10 +92,10 @@ function clouds(){
   const ice=exp(-abs(z)*15)*(.38+max(0,n)*1.5)+exp(-abs(z-.075)*7)*(.16+max(0,n)*.65)
   const air=exp(-((y-.39)**2)*8)*(.24+max(0,f+.08)*.62+max(0,n)*.19)
   const p=(j*W+i)*4
-  for(let m=0;m<3;m++)data[p+m]=baseTint[m]+min(1,ice)*22
+  neutral[p>>2]=Math.round(min(1,ice)*22);for(let m=0;m<3;m++)data[p+m]=baseTint[m]+neutral[p>>2]
   data[p+3]=(ice*48+air*65)*(.4+.6*min(1,b*2+x*.64))
  }
- cloud.putImageData(out,0,0)
+ snowField={key,out,neutral};cloud.putImageData(out,0,0)
 }
 function track(x){
  return (narrow?.645:.665)-(narrow?.21:.32)*4*(x-.53)**2-.055*sin(8*x+2)
@@ -90,13 +103,13 @@ function track(x){
 function layout(){
  seed=8719
  w=innerWidth;h=innerHeight;narrow=w<760
- dpr=min(1.8,devicePixelRatio,sqrt(3200000/(w*h)))
+ if(mode===7){figures=[];particles=[];return}
+ dpr=min(narrow?1.2:1.45,devicePixelRatio,sqrt(1800000/(w*h)))
  for(const panel of [wave,fixed]){
-  panel.width=Math.ceil(w*dpr);panel.height=Math.ceil(h*dpr)
+  if(panel.width!==Math.ceil(w*dpr))panel.width=Math.ceil(w*dpr);if(panel.height!==Math.ceil(h*dpr))panel.height=Math.ceil(h*dpr)
   panel.getContext('2d').setTransform(dpr,0,0,dpr,0,0)
  }
  particles=[]
- if(mode===7)return
  baseTint=({4:[102,170,181],5:[146,151,203],6:[165,164,184]})[mode]||[114,161,210]
  clouds()
  radius=narrow?54:86
@@ -116,7 +129,7 @@ function layout(){
    particles.push({x,y,alpha,g,col:i/2,size:glyph?(narrow?14:16):(i%4===0&&j%4===2?1.68:1.12)})
   }
  }
- maskDirty=true
+ figures=particles.filter(p=>p.g>=0);maskDirty=true
 }
 const shade=canvas(),veil=shade.getContext('2d')
 let maskDirty=true
@@ -158,7 +171,7 @@ let px,py,at=0,force=0,vx=0,vy=0
 function paint(now){
  raf=0
  if(document.hidden||!dialog.open||mode===7)return
- if(!maskDirty&&now-lastPaint<32&&now-at>410&&!reduced.matches){raf=requestAnimationFrame(paint);return}
+ if(now-lastPaint<(maskDirty?15:narrow?41:32)&&now-at>410&&!reduced.matches){raf=requestAnimationFrame(paint);return}
  lastPaint=now
  if(maskDirty)protect()
  const elapsed=clamp((now-at)/365)
@@ -184,8 +197,7 @@ function paint(now){
  // Odd and even columns rise and fall in opposite directions.
  const time=reduced.matches?0:now*.001
  const travel=narrow?12:19
- for(const p of particles){
-  if(p.g<0)continue
+ for(const p of figures){
   const phase=p.col*.43+time*.94+p.y*.002
   const step=sin(phase)*(p.col%2===0?1:-1)
   const x=p.x,y=p.y+travel*step
@@ -219,10 +231,11 @@ function reset(){
 }
 function sync(){
  cancelAnimationFrame(raf);raf=0;reset()
- if(!dialog.open){wave.remove();particles=[];return}
+ if(!dialog.open){wave.remove();figures=[];particles=[];return}
  hide()
- if(!wave.isConnected)dialog.prepend(wave)
  mode=Number(book.dataset.caseId)
+ if(mode===7){wave.remove();particles=[];figures=[];return}
+ if(!wave.isConnected)dialog.prepend(wave)
  layout();if(mode!==7)bake();draw()
 }
 function bind(){
@@ -310,3 +323,76 @@ bind()
  observe()
 })()
 window.addEventListener('orbit-reset',()=>{seen=1;showUntil=0;hide()})
+
+;(()=>{
+'use strict'
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const labels=['多智能体协作','原料工作台','产品研究与交互可视化','屁屁的 AI 工作室','谦语千讯','知识星图']
+if(document.getElementById('app')){
+  const nav=document.createElement('nav')
+  nav.className='floe-map'
+  nav.setAttribute('aria-label','切换作品')
+  labels.forEach((label,i)=>{
+    let button=document.createElement('button')
+    button.setAttribute('aria-label','前往'+label)
+    button.innerHTML='<i aria-hidden="true"></i><span aria-hidden="true">'+label+'</span>'
+    button.addEventListener('click',()=>{
+      if(button.hasAttribute('aria-current'))return
+      document.dispatchEvent(new CustomEvent('floe-jump',{detail:i}))
+    })
+    nav.append(button)
+  })
+  document.body.append(nav)
+  const update=()=>{
+    const active=Number(document.body.dataset.exhibit)
+    nav.hidden=!active
+    Array.from(nav.children).forEach((btn,i)=>{
+      if(i===active-1)btn.setAttribute('aria-current','step')
+      else btn.removeAttribute('aria-current')
+    })
+  }
+  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['data-exhibit']})
+  update()
+}
+const tap='button:not(.project-hit-area,.hit), a[href], [role=button], [role=tab], summary'
+let press=null
+function clear(){
+ if(press)press.el.classList.remove('floe-down')
+ press=null
+}
+document.addEventListener('pointerdown',e=>{
+ clear()
+ const el=e.target.closest(tap)
+ if(!e.isPrimary||!el||e.button!==0||el.disabled)return
+ press={el,x:e.clientX,y:e.clientY}
+ el.classList.add('floe-down')
+},{capture:true,passive:true})
+document.addEventListener('pointermove',e=>{
+ if(press && Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)clear()
+},{capture:true,passive:true})
+for(const event of ['pointerup','pointercancel','blur','pagehide'])window.addEventListener(event,clear,true)
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest(tap)
+ if(!el||motion.matches||el.closest('[data-zoom-view]'))return
+ const r=el.getBoundingClientRect()
+ if(!r.width || !r.height)return
+ const spark=document.createElement('div')
+ spark.className='floe-ping'
+ spark.style.left=(ev.detail?ev.clientX:r.left+r.width/2)+'px'
+ spark.style.top=(ev.detail?ev.clientY:r.top+r.height/2)+'px'
+ const dlg=el.closest('dialog[open]')
+ ;(dlg||document.body).append(spark)
+ setTimeout(()=>spark.remove(),520)
+},true)
+const watch=()=>{
+ const book=document.querySelector('.project-dialog .book,dialog .book')
+ if(!book)return
+ const show=()=>{
+   if(motion.matches||!book.firstElementChild)return
+   const head=book.querySelector('h1,h2,.case-head')
+   if(head)head.animate([{opacity:.22,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:360,easing:'cubic-bezier(.16,.76,.2,1)'})
+ }
+ new MutationObserver(show).observe(book,{childList:true})
+}
+if(document.readyState==='complete')watch();else window.addEventListener('load',watch,{once:true})
+})()
