@@ -15,7 +15,7 @@ const names = [
   "关于我",
 ];
 const copy = [
-  "调研提案先试排封面、数据页和品牌页。我看过这三页，再让 AI 排完整份。",
+  "两道题都问暗沉，一道问全脸，一道问眼下。我核对原题后，分开画了两张图。",
   "同事只记得成分名，也能搜到文件正文，再按产品打包取件。",
   "用神经酰胺 NP 的功效曲线查每个时间点，转动光源看珠光水的反光。",
   "《重庆日落》里，先看见玻璃上的屁屁，列车驶出隧道，江面才亮起来。",
@@ -148,7 +148,7 @@ export class Finale {
     this.phase=-.40;
     this.paused=false;
     this.lastTick=null;
-    this.visibility=()=>{this.lastTick=null};
+    this.visibility=()=>{this.lastTick=null;if(document.hidden && this.flight)this.flight.queued=false};
     for(const name of ["visibilitychange","freeze","resume"])document.addEventListener(name,this.visibility);
     window.addEventListener("pageshow",this.visibility);
     const nav=this.nav=document.createElement("div");
@@ -212,7 +212,7 @@ export class Finale {
       }
       if(ev.repeat)return;
       
-      this.advance(dir,scrollY/(engine.extent/8.2));
+      this.step(dir,scrollY/(engine.extent/8.2));
     };
     window.addEventListener("keydown", this.key, true);
     this.back = (ev) => {
@@ -251,7 +251,7 @@ export class Finale {
         ev.preventDefault();s.final=true;
         // Commit once the original direction and displacement thresholds are met.
         if(!s.sent && Math.abs(dy)>=18){
-          s.sent=true;this.step(Math.sign(dy),pos);
+          s.sent=true;this.step(Math.sign(dy),pos,true);
         }
       }
     };
@@ -265,7 +265,7 @@ export class Finale {
       if(Math.abs(dy)<=Math.max(18,Math.abs(dx)*1.1))return;
       if(s.final || (s.y>0 || dy>0)){
         if(ev.cancelable)ev.preventDefault();
-        this.step(Math.sign(dy),s.y/engine.extent*8.2);
+        this.step(Math.sign(dy),s.y/engine.extent*8.2,true);
       }else if(dy>0 && s.y<3.465*engine.extent/8.2){
         this.fling={until:performance.now()+1000};
       }
@@ -309,36 +309,72 @@ export class Finale {
   }
   // The post-ice galaxy is a shot in the transition, never a stop.
   // Keep a single readable landing before the portrait. Reverse is symmetric.
-  advance(dir,pos){
+  advance(dir,pos,returnTo){
     const e=this.e;
-    if(this.flight?.dir===dir)return true;
     const about=e.route(.951,true)*8.2, near=e.route(.585,true)*8.2;
-    const target=dir>0 ? (pos<3.465 ? near : pos<about-.035 ? about : 8.2)
+    const target=returnTo!=null ? returnTo*8.2 : dir>0 ? (pos<3.465 ? near : pos<about-.035 ? about : 8.2)
                        : (pos>about+.035 ? about : pos>near+.04 ? near : e.route(.515,true)*8.2);
     const start=scrollY/e.extent, end=target/8.2;
     const span=Math.abs(end-start)*8.2;
     const duration=Math.min(target===8.2?540:1260,280+span*395);
-    const flight=this.flight={dir,started:performance.now()};
+    const flight=this.beginShot(dir,start,end,duration);
     this.fling=null;
     e.stopRestore();
     const step=now=>{
       if(this.flight!==flight)return;
       if(e.disposed||e.detailOpen||e.reduced){this.flight=null;return}
-      const t=Math.min(1,Math.max(0,(now-flight.started)/duration));
+      const t=this.shotTime(flight,now);
       const blend=smooth(0,1,t);
       this.move((start+(end-start)*blend)*e.extent);
       if(t<1)requestAnimationFrame(step);
-      else this.flight=null;
+      else this.land(flight);
     };
     requestAnimationFrame(step);
     return true;
   }
-  // Gesture endpoints in the same coordinate system as the gallery.
-  step(dir,pos){
-    const e=this.e;
+  beginShot(dir,start,to,ms){
+    // Keep the logical pair of stops when reversing a half-finished shot.
+    const origin=this.flight?.dir===-dir ? this.flight.to : start;
+    return this.flight={dir,origin,to,ms,started:performance.now()};
+  }
+  shotTime(shot,now){
+    const elapsed=Math.max(0,now-shot.started);
+    return Math.min(1,(elapsed+Math.max(0,elapsed-(shot.cut??Infinity))*(shot.extra||0))/shot.ms);
+  }
+  land(shot){
+    if(!shot.queued){this.flight=null;return}
+    const e=this.e, near=e.route(.585,true), about=e.route(.951,true);
+    const until=performance.now()+650;
+    const resume=()=>{
+      if(this.flight!==shot)return;
+      if(!shot.queued || e.disposed || e.reduced || e.detailOpen || document.hidden){this.flight=null;return}
+      // Allow the damped camera to reach the ice dial or the portrait label.
+      if(performance.now()<until && ((Math.abs(shot.to-near)<.001 && !this.onStage) ||
+          (Math.abs(shot.to-about)<.001 && this.active!==7))){
+        requestAnimationFrame(resume);return;
+      }
+      this.flight=null;
+      this.step(shot.dir,shot.to*8.2);
+    };
+    requestAnimationFrame(resume);
+  }
+  // Only a new touch sequence can reserve the next stop. Never queue a wheel tail.
+  step(dir,pos,touch=false){
+    const e=this.e, shot=this.flight;
+    if(shot?.dir===dir){
+      if(touch && !shot.queued && shot.to>0 && shot.to<1){
+        shot.queued=true;
+        shot.cut=Math.max(0,performance.now()-shot.started);
+        const tail=shot.ms>1000?410:105;
+        shot.extra=Math.max(0,(shot.ms-shot.cut)/tail-1);
+      }
+      return true;
+    }
+    if(shot){
+      if(Math.max(shot.to,shot.origin)*8.2>=3.465)return this.advance(dir,pos,shot.origin);
+      return this.glide(shot.origin,dir,true);
+    }
     if(pos>=3.465 || (dir>0 && pos>=3.025))return this.advance(dir,pos);
-    if(this.flight?.dir===dir)return true;
-    if(this.flight && this.flight.origin!=null)return this.glide(this.flight.origin,dir,true);
     const stops=[0,.235,.305,.375,.445,.515,.585].map(x=>e.route(x,true));
     const q=pos/8.2;
     const dest=dir>0?stops.find(t=>t>q+.008):stops.reverse().find(t=>t<q-.008);
@@ -350,14 +386,14 @@ export class Finale {
     const start=scrollY/e.extent;
     const opening=Math.min(start,dest)<e.route(.20,true);
     const ms=opening?Math.max(360,Math.min(1510,Math.abs(dest-start)*8670)):375;
-    const shot=this.flight={dir,origin:start,to:dest,started:performance.now()};
+    const shot=this.beginShot(dir,start,dest,ms);
     this.fling=null;
     e.skipIntro();
     e.stopRestore();
     const tick=now=>{
       if(this.flight!==shot)return;
       if(e.detailOpen||e.disposed||e.reduced){this.flight=null;return}
-      let t=Math.min(1,Math.max(0,(now-shot.started)/ms));
+      const t=this.shotTime(shot,now);
       const k=opening?(t*t*(3-2*t)*.27+t*.73):1-(1-t)**3;
       const x=start+(dest-start)*k;
       this.move(x*e.extent);
@@ -367,7 +403,7 @@ export class Finale {
       e.scrollTween.progress(x);
       if(t>=1)e.dirty=true;
       if(t<1)requestAnimationFrame(tick);
-      else this.flight=null;
+      else this.land(shot);
     }
     requestAnimationFrame(tick);
     return true;
@@ -375,8 +411,15 @@ export class Finale {
   wheel(ev){
     const h=this.e.extent/8.2;
     const d=ev.deltaY*(ev.deltaMode===1?16:ev.deltaMode===2?h:1);
-    const now=performance.now(), dir=Math.sign(d);
-    const fresh=!(now-this.lastWheel<165 && dir===this.wheelDir);
+    const now=ev.timeStamp, dir=Math.sign(d);
+    const gap=now-this.lastWheel, amount=Math.abs(d);
+    // A busy event loop can split a decaying trackpad tail across the normal 165 ms gap.
+    // Require an established decline. Equal notches and renewed impulses remain fresh.
+    const tail=ev.deltaMode===0 && gap<850 && this.consumed &&
+      this.lastAmount<this.wheelPeak && amount<this.lastAmount && amount<=this.wheelPeak*.55;
+    const fresh=dir!==this.wheelDir || !(gap<165 || tail);
+    this.wheelPeak=fresh?amount:Math.max(this.wheelPeak,amount);
+    this.lastAmount=amount;
     this.lastWheel=now;
     this.wheelDir=dir;
     const y=scrollY, lo=3.465*h;
@@ -395,7 +438,7 @@ export class Finale {
       this.intent=(this.intent||0)+Math.abs(d);
       if(this.intent>=3){
         this.consumed=true;
-        this.advance(dir,y/h);
+        this.step(dir,y/h);
       }
       return true;
     }
@@ -570,7 +613,7 @@ export class Finale {
             ? "ANOTHER ME"
             : active === 6
               ? "06  /  ATLAS"
-              : "0" + (active + 1) + "  /  06";
+              : "回看作品 0" + (active + 1);
       this.label.nextSibling.textContent = copy[active];
     }
     const lift=(innerHeight<=560?.15:.034)*smooth(.02,.14,p)*(1-smooth(.765,.84,p));

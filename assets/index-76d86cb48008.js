@@ -3524,25 +3524,25 @@ var wa = [
       name: `多智能体协作`,
       code: `01 / ORCA`,
       cube: `cube3`,
-      date: `品牌调研 Skill 和多模型分工`,
+      date: `我怎么用 AI 做品牌调研`,
     },
     {
       name: `原料工作台`,
       code: `02 / ARCHIVE`,
       cube: `cube1`,
-      date: `用成分名找产品、查配方、取资料`,
+      date: `我主导搭建，约 20 位同事用过`,
     },
     {
       name: `产品研究与交互可视化`,
       code: `03 / RESEARCH`,
       cube: `cube1`,
-      date: `神经酰胺 NP 功效网站与珠光水研究`,
+      date: `试查神经酰胺 NP 数据，再看珠光水`,
     },
     {
       name: `屁屁的 AI 工作室`,
       code: `04 / STUDIO`,
       cube: `cube3`,
-      date: `导演手记、短片与双平台运营`,
+      date: `我给小狗拍了 13 部 AI 短片`,
     },
     {
       name: `谦语千讯`,
@@ -4516,23 +4516,23 @@ var jo = {
       steps: [
         [
           `inbox`,
-          `8766　资料整理`,
-          `批量清洗、去重、核对归属，再把资料同步到公盘和 8001。`,
+          `资料整理端`,
+          `批量清洗、去重、核对归属，再把资料同步到公盘和本机测试版。`,
         ],
         [
           `archive`,
           `共享公盘`,
-          `同事照常从文件夹取件。新增和改过的文件回到 8766。`,
+          `同事照常从文件夹取件。新增和改过的文件回到整理端。`,
         ],
         [
           `layout`,
-          `8001　本机版`,
-          `8001 是 8080 的前身。我在本机并行改进检索和页面，验证通过后再把新版传到 8080。`,
+          `本机测试`,
+          `我在本机改进检索和页面，验证通过后再更新员工端。`,
         ],
         [
           `terminal`,
-          `8080　员工端`,
-          `同事在线检索、打包资料。新提交的文件和补件反馈回到 8766。`,
+          `员工端`,
+          `我用一台闲置电脑搭起员工端。同事在这里检索、打包，缺件就反馈给整理端。`,
         ],
       ],
     },
@@ -4543,7 +4543,7 @@ var jo = {
         [
           `inbox`,
           `收件`,
-          `同事在员工端提交资料和说明，信息经 SSH 送到整理端。`,
+          `同事在员工端提交资料和说明，一起送到整理端。`,
         ],
         [
           `test`,
@@ -4564,10 +4564,10 @@ var jo = {
       feedback: `发现缺件，员工端把产品和缺件说明送回收件处。`,
     },
     studio: {
-      title: `定版后，运营 Bot 自动发布到两个平台`,
+      title: `同一部短片，两份发布排期`,
       parallel: !0,
       steps: [
-        [`review`, `交给运营 Bot`, `我选好成片，指定平台和发布时间。`],
+        [`review`, `定版与排期`, `我选好成片，指定平台和发布时间，再交给运营 Bot。`],
         [
           `vertical`,
           `抖音`,
@@ -4580,8 +4580,8 @@ var jo = {
         ],
         [
           `chart`,
-          `回填运营看板`,
-          `Bot 按平台写回作品链接、上线时间和状态。两个平台分别更新，互不影响。`,
+          `运营看板`,
+          `看板按平台分别记录作品链接、上线时间和发布状态。`,
         ],
       ],
       feedback: `下次排期，先从看板查这部作品在哪个平台发过。`,
@@ -4639,7 +4639,7 @@ var jo = {
         ],
         [`reels`, `连播检查`, `静音连看前后两镜，检查视线和动作能不能接上。`],
       ],
-      feedback: `看不出屁屁在偷吃，就先改它抬眼的时机。`,
+      feedback: `换机位时，先看上一镜结束在哪一帧。`,
     },
     atlas: {
       title: `从参考片到《重庆日落》`,
@@ -4674,7 +4674,7 @@ var jo = {
     batch: `文件核对`,
     distribution: `资料分发与回流`,
     materials: `资料换版`,
-    studio: `双平台自动发布`,
+    studio: `双平台发布`,
     pearl: `配方评价`,
     cinema: `镜头调度`,
     atlas: `自媒体工作台与知识库`,
@@ -5048,10 +5048,10 @@ function Uo(e, t) {
   return `<div class="essay pearl">
  <section class="np-site" data-section data-part="site">
  <header class="lab-heading"><div><small>03　/　产品研究与交互可视化</small><h2>神经酰胺 NP<br>功效网站</h2>
- <p>客户问「用完多久能看到变化？」我把报告里的数据做成了可交互的曲线。选好浓度，点一个时间，就能回到原表里的那一格。</p>
- <p>15 项指标 × 7 档浓度 × 7 个时间点，共 735 种组合。报告给出 488 个读数，余下 247 格留空。</p>
- <nav class="audience"><a data-study-link href="#study-query">试查一组数据 ↓</a><a data-study-link href="#study-routes">看珠光水研究 ↓</a></nav></div>
- <figure><a href="https://ceramide.modistobio.com/" rel="noopener noreferrer" target="_blank" aria-label="在新窗口打开神经酰胺 NP 网站首页"><img loading="lazy" decoding="async" width="1360" height="850" src="np-origin.webp" alt="神经酰胺 NP 网站首页，深绿色背景上的透明水滴与功效看板入口"><span>网站首页 ↗</span></a></figure></header>
+ <p>同一浓度下，15 分钟和 24 小时的水分读数差多少？我把报告做成交互曲线。选好浓度，点一个时间，就能对回原表。</p>
+ <p>15 项指标 × 7 档浓度 × 7 个时间点，共 <span class="keep-count">735 格</span>。报告给出 488 个读数，余下 247 格留空。</p>
+ <nav class="audience"><a data-study-link href="#study-query">试查一组数据 ↓</a></nav></div>
+ <figure><img loading="lazy" decoding="async" width="1360" height="850" src="np-origin.webp" alt="神经酰胺 NP 网站首页，深绿色背景上的透明水滴与功效看板入口"><a href="https://ceramide.modistobio.com/" rel="noopener noreferrer" target="_blank"><span>原站首页 ↗</span></a></figure></header>
 <div data-part="query" data-lab></div>
 
  </section>
@@ -5094,7 +5094,7 @@ function Ko(e) {
   </div>
  </figure>
  <footer><p>场景仅示范原料数据的讲解方式。各点表示该组相对使用前的变化。空白处没有报告值，不同浓度之间的差异需另做统计比较。</p>
- <a target="_blank" rel="noopener noreferrer">带上当前条件，直达原站查询 ↗</a></footer>`;
+ <a target="_blank" rel="noopener noreferrer">带上当前条件，直达原站查询 ↗</a><a data-study-link href="#study-routes">看珠光水研究 ↓</a></footer>`;
   let n = t.querySelector(`[data-metric]`),
     r = t.querySelector(`[data-conc]`),
     i = [...t.querySelectorAll(`.np-times button`)],
@@ -5111,10 +5111,10 @@ function Ko(e) {
       i.forEach((e, t) => {
         e.setAttribute(`aria-pressed`, String(t === l));
       }),
-      (a.innerHTML = `<span>${Ia.t[l]}</span><b>${Wo(u[l])}</b>`),
+      (a.innerHTML = `<span>${Ia.t[l]}<small>相对使用前</small></span><b>${Wo(u[l])}</b>`),
       a.setAttribute(
         `aria-label`,
-        r + ` ` + Ia.c[c] + `，` + Ia.t[l] + `，变化率 ` + Wo(u[l]),
+        r + ` ` + Ia.c[c] + `，` + Ia.t[l] + `，相对使用前的变化率 ` + Wo(u[l]),
       ));
     const preset=scenario;
     paintReadings(t,Ia,s,c,l,j=>i[j].click());
@@ -5240,22 +5240,24 @@ var qo = `<article class="vita">
 </article>`,
   Jo = `<article class="bio portrait-text">
  <div class="about-note"><small>关于我　 /　 ANOTHER ME</small><h2>我是江涛。</h2>
- <p>我学药学，现在做化妆品原料。刚接触 AI 的时候，我连一行代码也不会写。现在，同事查原料用的工作台，是我和 AI 一起做的。</p>
- <p>我一直把 AI 当成另一个我。我想把自己知道的、做过的事尽可能多地讲给他听。我很好奇，同样的经历，换一颗脑子，会想到哪儿去？</p>
- <p>我习惯自己先想一遍，再去找 AI 聊。</p>
- <p>比如我做了两个工作台，一个管原料，一个管我给屁屁拍的片子。两边都有新旧版本，都要留批注。乍一看，这个功能做一遍就够了。</p>
- <p>可「寄样时记得附技术报告」，换了新版说明书，这句提醒还得在。「把开头剪短半秒」，片子已经改过一版，再照着剪一次就多了。</p>
- <p>如果我兴冲冲地跟他说，这段代码可以直接搬过去，我希望他能先问我一句——</p>
- <blockquote>「等换了版，这条批注还算数吗？」</blockquote>
- <p>有时候，我只有一个画面。就像刚才那片银河，五件作品绕着冰晶转，每一件经过，都有一道光汇到中间。可要我从头写出这片银河，我做不到。</p>
- <p>所以我每天都想看看，AI 又能做什么了。用法可以现学。可要是连它能做什么都不知道，我可能还会顺口说一句「这个做不了」。</p>
- <blockquote>再写一遍开头那个问题，我想把「他」换成「我们」。</blockquote>
+ <p>药学硕士，白天在化妆品原料行业做产品经理，平时喜欢钓鱼、踢球、打游戏，也喜欢把脑子里的念头一点点折腾成真东西。</p>
+ <blockquote>这两年，我花最多时间的事，是学着和 AI 相处。</blockquote>
+ <p>一开始，它像一个借给我的放大器。很多我从前只能想想、却被专业和技能拦在门外的事——搭一个真能帮同事干活的工作台，做一段动画，写一个完整的网站——突然间，我也能亲手把它做出来了。</p>
+ <p>但用得越久，我越发现，真正让我舍不得停下来的，不是它帮我省了多少力气，而是它慢慢成了<strong>另一个拥有我上下文的自己</strong>。</p>
+ <p>我喜欢先自己想一想，再找它把一件事聊透。我会把学过的东西、做过的决定、走过的弯路，一点点留给它。因为我知道，世上的好建议很多，但真正适合我的建议，必须先懂我是一个怎样的人、在乎什么、又怕什么。</p>
+ <p>最近很多人聊“大睡眠理论”，说模型迭代这么快，今天学不会没关系，睡一觉等下一个更强的模型就够了。</p>
+ <p>我认强的是模型。但我也坚定地认为，它始终是放大器。模型变强，抬高的是所有人的底线——如果自己没有知识体系、说不清到底要什么，对着再强的模型也只是在“许愿”，出来的永远是人人都能拿到的那个平均 80 分。</p>
+ <p>可大家都 80 分的时候，你能靠自己的认知、眼光和直觉，把它推到 90 分，这 10 分才是最重要的。</p>
+ <p>AI 可以替我做很多事，但它替不了我判断“值不值得做”“算不算好”。它只能用我真正想明白、也说得出来的那部分自己。</p>
+ <p>我从来没觉得自己有多厉害。倒不如说，很长一段时间里，我都觉得自己一无是处。但也正因为如此，我面对绝大多数新东西时都很坦然——没有架子，也没有包袱。我不觉得自己和别人之间存在多么明显的技术沟壑。门只要开了缝，我就敢走进去。</p>
+ <p>没有给自己设立壁垒的我，不会困住我，也不会挡住外界事物进来。</p>
+ <blockquote><strong>如果有另一个我，装着<span style="white-space:nowrap">我走过的路</span>、<span style="white-space:nowrap">留下的思考</span>和<span style="white-space:nowrap">一点点</span>不肯将就的<span style="white-space:nowrap">审美</span>，<span style="white-space:nowrap">又借着 AI</span> 不断往前跑的力量——</strong><strong style="display:block;margin-top:1em">我很想看看，我们能一起走多远。</strong></blockquote>
  </div>
  <figure class="projection-pair"><a href="#screening" data-film-cue="pipi-muse-snow" aria-label="在放映室看《雪国日出》">
  <span class="still-print"><img src="gallery/film/pipi-muse-snow.webp" width="960" height="540" alt="动画里的屁屁，身后是屏幕里的雪山日出"></span>
  <span class="small-print"><img src="gallery/film/pipi-action-library.webp" width="640" height="1138" alt="现实里的屁屁，叼着花盆玩具"></span>
  <span class="print-label">去放映室看《雪国日出》　↗</span></a>
- <figcaption>动画的主角是我家的小狗屁屁。</figcaption></figure>
+ <figcaption>动画的主角是我家的小狗屁屁。<a data-sky-link href="#resume">看个人履历　↗</a></figcaption></figure>
  </article>`,
   Yo = {
     materials: [
@@ -5332,7 +5334,7 @@ var qo = `<article class="vita">
       {
         file: `schedule`,
         label: `运营看板`,
-        title: `运营 Bot 接手定版文件`,
+        title: `同一部片子，两份排期`,
         text: `看《花盆一号》这一行。抖音是 12 月 21 日发的，小红书是 22 日。两边各有自己的排期，查进度时不用来回切账号。`,
         alt: `运营看板按作品并列展示两个平台的排期和发布状态`,
       },
@@ -5413,6 +5415,7 @@ function $o({ text: e, title: t, facts: n, rule: r, choices: i }) {
     : ``;
   return `<strong>${t}</strong>${i ? `<dl class="priorities">${i.map(([e, t]) => `<div><dt>${e}</dt><dd>${t}</dd></div>`).join(``)}</dl>` : ``}<p>${e}</p>${a}${r ? `<div class="skill-rule"><div>Skill 规则　/　<b>${r[0]}</b></div><p>${r[1]}</p></div>` : ``}`;
 }
+const firstResearchSlide = 2;
 function es(e) {
   let t = e.dataset.series,
     n = Yo[t],
@@ -5423,6 +5426,8 @@ function es(e) {
     s = Array.from(e.querySelectorAll(`[data-slide]`));
   function c(t, c = !0) {
     if (!n[t]) return;
+    if (r && e.dataset.active === String(t)) return;
+    if (r) a.fetchPriority = t === firstResearchSlide ? 'high' : 'auto';
     let { file: l, label: u, alt: d } = n[t];
     if (
       ((e.dataset.active = t),
@@ -5502,9 +5507,16 @@ function es(e) {
       },
       { passive: !1 },
     ),
-    (i.onclick = () => {
+    (i.onclick = () => e.openZoom(false)),
+    (e.openZoom = (restoring) => {
+      const book = e.closest('.book');
+      const host = book.closest('.project-dialog');
+      if (!host.open || book.querySelector('[data-zoom-view][open]')) return;
+      const layer = {hash:location.hash, series:e.dataset.series, slide:+e.dataset.active, top:host.scrollTop};
+      if (!restoring) history.pushState({...history.state, iceZoom:layer}, '', location.href);
       let t = document.createElement(`dialog`);
       ((t.dataset.zoomView = ``),
+        (t.articleHash = location.hash),
         t.setAttribute(`aria-label`, `原图浏览`),
         (t.innerHTML = `<header><span></span><button type="button" data-fit>放大</button><button type="button" data-exit autofocus>关闭</button></header><div tabindex="0" class="zoom-scroll"><img draggable="false"></div><span class="zoom-hint">轻点画面放大，拖动查看细节</span>`));
       let o = t.querySelector(`img`),
@@ -5544,6 +5556,9 @@ function es(e) {
           () => {
             f = null;
           }));
+      // quick.webp is 1980 × 1238. Keep the query and BOTH lines of text
+      // (x 590–882) in view even when only a third of the panel fits.
+      const quick = l === 'quick';
       function m(e) {
         if (e.target === o && p) {
           p = !1;
@@ -5553,9 +5568,10 @@ function es(e) {
         let n = !t.classList.contains(`native-size`),
           r = o.getBoundingClientRect(),
           i = e.target === o && e.detail > 0,
-          a = i ? (e.clientX - r.x) / r.width : 0,
-          l = i ? (e.clientY - r.y) / r.height : 0,
-          u = Math.max(1080, Math.round(r.width * 1.75));
+          a = i ? (e.clientX - r.x) / r.width : quick
+            ? Math.min(980, 536 + s.clientWidth / 2) / 1980 : 0.5,
+          l = i ? (e.clientY - r.y) / r.height : quick ? 388 / 1238 : 0.5,
+          u = quick ? Math.min(o.naturalWidth, s.clientWidth * 5.35) : Math.max(1080, Math.round(r.width * 1.75));
         (n &&
           o.style.setProperty(
             `--zoom-width`,
@@ -5571,13 +5587,30 @@ function es(e) {
             : s.scrollTo(0, 0));
       }
       ((c.onclick = o.onclick = m),
-        (t.querySelector(`[data-exit]`).onclick = () => t.close()),
-        (t.onclose = () => {
-          (t.remove(), i.isConnected && i.focus({ preventScroll: !0 }));
+        (t.querySelector(`[data-exit]`).onclick = t.oncancel = event => {
+          event.preventDefault();
+          if (t.returning) return;
+          t.returning = true;
+          history.back();
+        }),
+        (t.dismiss = () => {
+          t.close();
+          t.remove();
+          if (i.isConnected && host.open) {
+            host.scrollTop = layer.top;
+            i.focus({preventScroll:true});
+          }
         }),
         t.showModal());
+      if (quick) {
+        const locate = () => {
+          if (t.open && !t.classList.contains('native-size')) m({target:c});
+        };
+        if (o.naturalWidth) locate();
+        else o.addEventListener('load', locate, {once:true});
+      }
     }),
-    c(0, !1));
+    c(r ? firstResearchSlide : 0, !1));
 }
 var ts = {
     "pipi-muse-fetch": {
@@ -5799,19 +5832,25 @@ function fs(e) {
         (n.querySelector(`.moment`).onclick = () => {
           let e = t.querySelector(`video`);
           (e ? ((e.currentTime = rs[s]), e.play().catch(() => {})) : o(rs[s]),
-            t.scrollIntoView({ block: `nearest`, behavior: `instant` }));
+            keepFrameVisible());
         }),
         r.forEach((e, t) => e.setAttribute(`aria-pressed`, String(t === a))),
         (i = a),
         (e.dataset.selected = a));
     }
     if (s) {
-      let n = e.closest(`.project-dialog`),
-        r = t.getBoundingClientRect();
-      ((r.top < 62 || r.bottom > n.clientHeight - 8) &&
-        t.scrollIntoView({ block: `start`, behavior: `instant` }),
+      (keepFrameVisible(),
         t.querySelector(`button,video`)?.focus({ preventScroll: !0 }));
     }
+  }
+  function keepFrameVisible() {
+    const dialog = t.closest('.project-dialog');
+    if (!dialog?.open || document.fullscreenElement) return;
+    const top = dialog.querySelector('.backline').getBoundingClientRect().bottom + 8;
+    const bottom = dialog.getBoundingClientRect().bottom - 8;
+    const box = t.getBoundingClientRect();
+    if (box.top < top || box.bottom > bottom)
+      dialog.scrollBy({top: box.top - top, behavior: 'instant'});
   }
   function o(e = 0, n = !1) {
     let [r, a] = ns[i],
@@ -5837,6 +5876,7 @@ function fs(e) {
           ((t.innerHTML = `<button class="film-retry">本片未能载入，点此重试</button>`),
           (t.querySelector(`button`).onclick = () => o()));
       }),
+      s.addEventListener("play", keepFrameVisible),
       t.replaceChildren(s),
       n || (s.focus({ preventScroll: !0 }), s.play().catch(() => {})));
   }
@@ -7545,9 +7585,14 @@ function zs(e, t) {
     }
     a.globalAlpha = 1;
   }
-  document.addEventListener("orbit-open",ev=>{if(V(f)===null)E(ev.detail)});function de() {
+  document.addEventListener("orbit-open",ev=>{if(V(f)===null)E(ev.detail)});function de(light,stamp) {
     let e = vs(x, l, u);
-    (i.draw(e, l, u, d, f),
+    // Only the decorative film may lag a drag. Reproject every pickable star at full resolution.
+    if(!light || stamp-lastFilm>=50){
+      lastFilm=stamp;
+      i.draw(e,l,u,d,f);
+    }
+    (
       a.setTransform(d, 0, 0, d, 0, 0),
       a.clearRect(0, 0, l, u));
     let t = l < 480,
@@ -7603,7 +7648,7 @@ function zs(e, t) {
                 t.l * 0.097 +
                 0.084 * Math.sin(t.seed + 1.45 * f);
         ((a.globalAlpha = Math.min(1, p)),
-          (i > 1.08 || r) && a.drawImage(s[o], t.u - c, t.v - c, 2 * c, 2 * c),
+          (r || (!light && i > 1.08)) && a.drawImage(s[o], t.u - c, t.v - c, 2 * c, 2 * c),
           (a.fillStyle = Fs[o]),
           a.beginPath(),
           a.arc(t.u, t.v, i, 0, Math.PI * 2),
@@ -7642,6 +7687,8 @@ function zs(e, t) {
           `px)`));
     }
   }
+  const lowPower=navigator.hardwareConcurrency<=4 || (navigator.deviceMemory??8)<=4
+  let lastFilm=-Infinity,slowFrames=0
   let costMs=0,moveUntil=performance.now()+1700
   const owner=e.closest('dialog')
   const interactive=()=>{moveUntil=performance.now()+760}
@@ -7653,6 +7700,9 @@ function zs(e, t) {
       xe.dispose();
       return;
     }
+    if(T?.move && p && e-p<250)
+      slowFrames=Os(slowFrames+(e-p>32 || costMs>10 ? 1 : -1),0,6)
+    else if(!T)slowFrames=0
     const moving=e<moveUntil && costMs<10
     let t = i.mode === `canvas` ? 42 : 1e3 / (moving ? (innerWidth<700 ? 60 : 90) : (innerWidth < 700 ? 38 : 57));
     if (e - p < t - 1.75 && !T && !w && p > 0) {
@@ -7673,7 +7723,7 @@ function zs(e, t) {
       ((x[e] += (S[e] - x[e]) * (c.matches || T ? 1 : 1 - Math.exp(-r * 11.5))),
         Math.abs(S[e] - x[e]) > 3e-4 && (o = !0));
     const work=performance.now()
-    de()
+    de(T?.move && (lowPower || slowFrames>=3),e)
     costMs=costMs*.8+(performance.now()-work)*.2
     if(!w || o || Math.abs(te)>5e-4 || T)D()
   }
@@ -7963,11 +8013,12 @@ var Bs = {
   Gs = (e) => e.map((e, t) => `<option value="${t}">${e}</option>`).join(``),
   Ks = `<div class="milky" id="sky">
  <header class="milky-type"><small>06　 /　 知识星图</small><h2>我的收集</h2>
- <p>我在 Obsidian 里存了 ${$.dots.length} 张知识卡。拆过的镜头、做过的图表、试过的方法，都在这张星图里。</p></header>
+ <p>我在 Obsidian 里收了 ${$.dots.length} 张知识卡，分在六个领域。视频创作与剪辑最多，有 335 张。视觉设计与 PPT 有 85 张，AI 与 Codex 有 75 张。</p></header>
  <figure class="galaxy-figure">
  <div class="galaxy-space"><canvas class="galaxy-film" aria-hidden="true"></canvas><canvas tabindex="0" class="galaxy-hit" aria-label="知识星图。${$.dots.length} 张卡片，金色代表已验证或已使用。拖动旋转，点选星体。左右键切换卡片，上下键调整倾角，加减号缩放，空格暂停或继续。"></canvas><span class="hover-tip" hidden></span></div>
  <figcaption><span>拖动旋转，点星看卡片<span>　·　</span><strong>金色代表已验证或已使用</strong></span><div>${Us}</div></figcaption></figure>
- <div class="reading-star"><nav class="use-tabs route-select" aria-label="我怎么用知识库">
+ <div class="reading-star"><div class="star-focus" aria-live="polite" hidden></div></div></div>`,
+  atlasExamples = `<div class="reading-star work-examples"><h3>我怎么用</h3><nav class="use-tabs route-select" aria-label="我怎么用知识库">
  <button type="button" aria-pressed="true" data-use="0">日常工作</button>
 <button type="button" aria-pressed="false" data-use="1">个人创作</button>
 <button type="button" aria-pressed="false" data-use="2">方法积累</button>
@@ -7976,10 +8027,9 @@ var Bs = {
  <div class="use-pages" aria-live="polite">
 <section><h3>同事能取到新版，换版才算完成</h3><p>同事在原料工作台反馈缺件，产品名和缺件说明一起回到整理端。我核对型号、补上新版，再从员工端下载一遍。这样定下来的复验步骤，以后每次换版都用得上。</p><a data-sky-link href="#study-flow">试一次补件和换版　↗</a></section>
 <section hidden><h3>把上一部的审片意见，带进下一部</h3><p>假如下一部片子里，屁屁又想抢鸡腿，我可以让它一上来就扑过去，也可以让它盯着鸡腿多等半拍。我想和 AI 试试这两版，看看多出来的半拍能不能让观众猜到它在打什么主意。</p><a data-sky-link href="#study-making">看我怎么调整屁屁抬眼的时机　↗</a></section>
-<section hidden><h3>一个总分会遮住什么</h3><p>珠光再亮，也不能抵掉明显的析出。我给 26 组配方分项打分，把亮度和析出分别记下来。现在遇到要做比较的事，我会先想清楚，哪些问题会被一个总分盖住。</p><a data-sky-link href="#study-formula">看珠光评分和打样建议　↗</a></section>
+<section hidden><h3>一个总分会遮住什么</h3><p>珠光再亮，也不能抵掉明显的析出。我对照技术部的 26 组打样记录，把亮度和析出分别记下来。现在遇到要做比较的事，我会先想清楚，哪些问题会被一个总分盖住。</p><a data-sky-link href="#study-formula">看珠光评分和打样建议　↗</a></section>
 <section hidden class="joint-note"><h3>同样的积累，另一颗大脑</h3><p>我一直把 AI 当成另一个我。</p><p>我希望自己这些年读过的书、学到的知识、做过的项目，甚至走过的弯路，都能成为我们共同的积累。</p><p>人的思维难免会受到自身经历的局限。我很好奇，当另一颗大脑拥有了和我一样的知识与经验，再结合它所拥有的海量知识，我们能够碰撞出多少我一个人想不到的可能。</p><p>这也是我一直在搭建个人知识体系的原因。</p><a data-sky-link href="#about">读「关于我」　↗</a></section>
 </div>
- <div class="star-focus" aria-live="polite" hidden></div></div>
  </div>`,
   qs = `<div class="atlas-index">
  <details id="browse"><summary>查找星图里的卡片<small></small></summary>
@@ -8717,7 +8767,7 @@ function ic(e) {
     document.addEventListener(`visibilitychange`, w),
     ee.observe(t),
     T.observe(t),
-    x(),
+    // ResizeObserver supplies the initial dimensions after layout.
     (t.onpointermove = (e) => {
       if (e.pointerType === `touch`) return;
       let n = t.getBoundingClientRect();
@@ -8738,7 +8788,7 @@ var ac = [`pair`, `archive`, `bottles`, `timeline`, `reels`, `note`],
   oc = `<div class="contents"><h2>目录</h2>
  <nav aria-label="作品与延伸阅读">
   <div class="choices-list">
-   <section><h3 class="sr-only">六件作品</h3>${wa.map(({ name: e, code: t }, n) => `<button data-case="${n + 2}"><small>0${n + 1}</small>${e}<em aria-hidden="true">${t.slice(5)}</em></button>`).join(``)}</section>
+   <section><h3 class="sr-only">六件作品</h3>${wa.map(({ name: e, code: t }, n) => `<button data-case="${n + 2}"><small>0${n + 1}</small><span>${n===2 ? "神经酰胺 NP 交互查询" : n===4 ? "谦语千讯 · 公司视频号" : e}<span class="work-hint">${wa[n].date}</span></span><em aria-hidden="true">${t.slice(5)}</em></button>`).join(``)}</section>
    <figure class="sample-index" aria-hidden="true"></figure>
   </div>
   <section class="afterword"><h3>延伸阅读</h3><button data-case="9">关于我</button><button data-case="8">个人履历</button><a href="films.html">公司视频目录 <i aria-hidden="true">↗</i></a></section>
@@ -8800,9 +8850,9 @@ var lc = cc(`pipi-sweeper-v07`, `屁屁大战扫地机器人`, [
   ]),
   dc = `<figure class="agents-art">
  <canvas width="700" height="500" role="img" aria-label="十九片冰晶代表按工作职责配置的十九个 Bot"></canvas>
- <figcaption>按需分工　 /　 调研、制图、审稿</figcaption>
+ <figcaption>19 个 Bot 按需分工　/　调研、制图、审稿</figcaption>
 </figure>`,
-  fc = `<div class="collection-title"><h3>我的收集</h3><small>2026.12</small></div>
+  fc = `<div class="collection-title"><h3>我最常收集什么</h3><small>按领域看　/　2026.12</small></div>
  <ul class="collection-counts" aria-label="Obsidian 知识星图">
  <li><b>${$.dots.length}</b> <span>张知识卡</span></li>
  <li><b>${$.groups.length}</b> <span>个领域</span></li>
@@ -8819,9 +8869,9 @@ var lc = cc(`pipi-sweeper-v07`, `屁屁大战扫地机器人`, [
  </table>
  <div class="collection-uses">
  <div><h4><b>${Ns.length}</b> 张已验证或已使用</h4><p>我复刻 <span>4 部短片</span>时，用了其中 <span>4 张</span>作参考。<br>其余 <span>${$.dots.length-Ns.length} 张</span>未使用未验证。</p></div>
- <div><h4><b>24</b> 条已复刻</h4><p>工作台的「屁屁」收藏清单共 <span>37 条</span>。<br><span>24 条已有复刻文件</span>，<span>13 条已剔除</span>，<span>0 条待复刻</span>。</p></div>
  </div>`,
-  pc = `<div class="timeline" data-part="journey"><h3>从 ChatGPT 到 Orca</h3><p class="trial-lead">起初，我请 AI 帮我改一段话。现在，我让不同的模型分头查资料、做图、审稿。</p><ol><li><div><small>起步</small><b>ChatGPT · GPT-3.5</b></div><div><p>查资料、改讲稿，一句一句推敲。</p></div></li><li><div><small>读研时</small><b>Cherry Studio</b></div><div><p>同一段原文交给几个模型，看看谁漏了重点，谁写进了原文没有的内容。</p></div></li><li><div><small>后来</small><b>Codex</b></div><div><p>把审稿经验写成 Skill，让 AI 画图前先查原题、单位和出处。</p></div></li><li><div><small>手动调度</small><b>多个大模型</b></div><div><p>我开始同时操作几个模型。批量整理资料看性价比，复杂问题看推理能力，写代码、做设计就按各自的强项分工。</p></div></li><li><div><small>现在</small><b>Orca</b></div><div><p>我把分工放进 Orca。谁查资料、谁复核、哪一步等我拍板，都在同一项任务里。</p></div></li></ol><a data-sky-link href="#atlas-ai">为什么我把 AI 当成另一个我　↗</a></div>`;
+  pipiCollection = `<aside class="pipi-collection"><h4>屁屁工作台的收藏</h4><p>另有 <span>37 条收藏</span>，其中 <span>24 条已有复刻文件</span>，<span>13 条已剔除</span>，<span>0 条待复刻</span>。</p></aside>`,
+  pc = `<details class="appendix"><summary>从 ChatGPT 到 Orca</summary><div class="timeline" data-part="journey"><ol><li><div><small>起步</small><b>ChatGPT · GPT-3.5</b></div><div><p>查资料、改讲稿，一句一句推敲。</p></div></li><li><div><small>读研时</small><b>Cherry Studio</b></div><div><p>同一段原文交给几个模型，看看谁漏了重点，谁写进了原文没有的内容。</p></div></li><li><div><small>后来</small><b>Codex</b></div><div><p>把审稿经验写成 Skill，让 AI 画图前先查原题、单位和出处。</p></div></li><li><div><small>手动调度</small><b>多个大模型</b></div><div><p>我开始同时操作几个模型。批量整理资料看性价比，复杂问题看推理能力，写代码、做设计就按各自的强项分工。</p></div></li><li><div><small>现在</small><b>Orca</b></div><div><p>我把分工放进 Orca。谁查资料、谁复核、哪一步等我拍板，都在同一项任务里。</p></div></li></ol></div></details><a class="creator-exit" data-sky-link href="#atlas-ai">为什么我把 AI 当成另一个我　↗</a>`;
 function mc(e, t, n, r) {
   return `<header class="spread-top"><div><small>${e}　/　${t}</small><h2>${n}</h2></div><p>${r}</p></header>`;
 }
@@ -8837,9 +8887,9 @@ function hc({
 }) {
   return {
     2: `<div class="essay orca">
- ${e(1, `多智能体协作`, `我和 AI<br> 怎么分工`, `我把日常工作分给了 19 个 Bot。拿品牌调研来说，查资料的要把每条信息和原始出处放在一起。做图的接手前，我先核对调查原题，再决定哪些数字可以放在一起比。`, dc)}
+ ${e(1, `多智能体协作`, `我和 AI<br> 怎么分工`, `54% 和 27% 都在说暗沉，能直接比吗？做 HPR 调研时，我让 AI 找回原题和出处。一题问全脸，一题只问眼下，我决定分开画。`, dc)}
  <section class="research-story" data-section data-part="skill">
- ${mc(`01.1`, `Codex　 /　 HPR 市场调研`, `我把品牌调研写成了 Skill`, `技术部准备给 HPR 打样，先试哪两款精华？我选了四份美业报告研究版式，再查行业数据和七个品牌的产品资料。我从 18 页提案里挑了四页，旁边附上当时写进 Skill 的规则。`)}
+ ${mc(`01.1`, `HPR 市场调研　 /　 Codex Skill`, `画图前，先核对原题`, `技术部准备给 HPR 打样，先试哪两款精华？我查了行业数据和七个品牌的产品资料，把查品牌、核数据的步骤写成 AI 能反复用的规则。这里选了 18 页提案中的四页。`)}
  ${Zo(`research`, `翻阅 HPR 调研提案`)}
  </section>
  ${Io(`ideas`)}
@@ -8847,17 +8897,18 @@ function hc({
  ${pc}
  </div>`,
     3: `<div class="essay materials">
- ${mc(`02`, `企业知识库　 /　 2026.12.27 实拍`, `原料与配方工作台`, `同事来要神经酰胺 NP 的资料，常常只知道成分名。以前得猜文件放在哪个供应商的文件夹里。现在能搜文件正文，点开命中的段落就能查产品、找配方、打包现行资料。`)}
+ ${mc(`02`, `企业知识库　 /　 2026.12.27 实拍`, `原料与配方工作台`, `我先访谈同事，问清哪些资料最难找，随后主导搭建了这个工作台。<span class="keep-count">约 20 位同事</span>用过。只记得<span class="keep-count">「神经酰胺 NP」</span>，也能搜正文，找产品、配方和现行资料。`)}
  ${Zo(`materials`, `查看原料与配方工作台`, `desk`)}
+ ${n(`模拟取件与换版　·　旧版能打包吗？`, a + `<section data-section><small>情境一　/　已有新版</small><h3>搜到两个版本，哪一份能打包？</h3>` + r(`search`) + `</section><section data-section><small>情境二　/　新版还没到</small><h3>补交一份新版说明书</h3><p>试着改一条产品备注，走完补件、复核和换版，再回到取件清单看这条备注。</p><div data-part="flow"></div></section>`)}
  ${Io(`distribution`)}
  ${Io(`materials`)}
- <section class="handover" data-section data-part="project"><div><h3>为什么把备注放在产品名下</h3><p>「寄样时附技术报告」这句提醒，换了说明书还得用。现在同事只填一次，换版后仍然看得见。要查旧说明书也能找到，寄样包里只放现行版。</p><p>我找同事问了平时怎么搜、哪些文件最难找，再把员工端搭在一台闲置电脑上。约有 20 位同事用过。</p></div>${i}</section>
+ <section class="handover" data-section data-part="project"><div><h3>为什么把备注放在产品名下</h3><p>「寄样时附技术报告」这句提醒，换了说明书还得用。现在同事只填一次，换版后仍然看得见。要查旧说明书也能找到，寄样包里只放现行版。</p></div>${i}</section>
  ${t(`换版时复验了 ${s} 条链接`, o)}
- ${n(`试用工作台　·　找资料、补缺件、换版本`, a + `<section data-section><h3>搜到两个版本，哪一份能打包？</h3>` + r(`search`) + `</section><section data-section><h3>补交一份新版说明书</h3><p>试着改一条产品备注，走完补件、复核和换版，再回到取件清单看这条备注。</p><div data-part="flow"></div></section>`)}
+ ${n(`部署细节`, `<p>整理端用 8766 端口，员工端用 8080，资料和说明经 SSH 回传。我在本机的 8001 端口测试新版。</p>`)}
  </div>`,
     5: `<div class="essay screening direction">
- ${mc(`04`, `C 端　 /　 导演手记`, `我给屁屁拍电影`, `我给家里的小狗屁屁拍动画。跑进游戏世界、跟扫地机器人打架、开着花盆去太空，它最惦记的还是一只鸡腿。我从分镜开始设计这些笑点，也负责把成片带到抖音和小红书。`)}
- <nav class="audience"><a data-study-link href="#screening">13 部短片 ↓</a><a data-study-link href="#study-making">AI 制作 ↓</a><a data-study-link href="#study-studio">自媒体工作台 ↓</a><a data-study-link href="#study-creator">双平台运营 ↓</a></nav>
+ ${mc(`04`, `C 端　 /　 导演手记`, `我给屁屁拍电影`, `我给家里的小狗屁屁拍了 13 部 AI 短片。选片时，我盯着它偷吃鸡腿的那一眼。抬眼后停半拍，才像是被我撞见了。`)}
+ <nav class="audience"><a data-study-link href="#screening">选一部短片 ↓</a><a data-study-link href="#study-making">看导演手记 ↓</a><a data-study-link href="#study-studio">自媒体工作台 ↓</a><a data-study-link href="#study-creator">双平台运营 ↓</a></nav>
  ${ds}
  <div data-part="making">
   ${t(`04.1　/　怎么让屁屁看起来心虚`, `<p>分镜里，我给了三个动作。屁屁低头叼起鸡腿，嘴别松开，只有眼睛往镜头这边抬。停半拍，再把目光收回去。</p><p>我先拿掉灯光和布景。只看这三秒，要是还看不出它发现了我，就先改抬眼的时机。眼神对了，再把雪和灯笼加回来。</p>`)}
@@ -8877,23 +8928,25 @@ function hc({
  <div data-part="publish">
  ${Io(`studio`)}
 </div>
- ${t(`04.4　/　双平台运营`, `<p>我在抖音和小红书分别排期，为同一部短片准备封面、标题和话题。《花盆一号》在 12 月 21 日发到抖音，第二天发到小红书。发完以后，我核对两个平台的作品页，把链接和日期记回工作台。</p><p>截至 2026 年 12 月 27 日，我发布了 13 部短片。抖音 13 条，小红书 8 条，共 21 条发布记录。放映室按作品去重，每部只放一次。</p>`, `creator`)}
+ ${t(`04.4　/　双平台运营`, `<p>我选定成片，给两个平台分别排期。《花盆一号》12 月 21 日发到抖音，第二天发到小红书。发布后，我再核对两个平台的作品页。</p><p>截至 2026 年 12 月 27 日，放映室按作品去重，共 13 部短片。按平台算，抖音 13 条，小红书 8 条，共 21 条发布记录。</p>`, `creator`)}
 
  <creator-links></creator-links>
  <a data-study-link class="creator-exit" href="#screening">回放映室选一部　↑</a>
  </div>`,
     6: `<div class="essay channel" data-part="business">
- ${mc(`05`, `B 端　 /　 公司微信视频号`, `谦语千讯`, `我负责公司视频号的内容发布，也参与脚本、分镜和动画制作。部分短片由团队共同完成。讲一种原料时，我们先想，哪一个画面能让客户看懂它？`)}
+ ${mc(`05`, `B 端　 /　 公司微信视频号`, `谦语千讯`, `我负责公司视频号的发布，也参与脚本、分镜和动画制作。讲反胶束时，我们实拍了油和水混合的过程。`)}
  <div data-channel-report></div></div>`,
     7: `<div class="essay star-case">
  ${Ks}
+ <section class="star-data" aria-label="按领域看">${fc}</section>
+ ${atlasExamples}
+ ${pipiCollection}
  ${Io(`atlas`)}
  <section class="frame-ledger" aria-label="重庆日落实例">
  <div><small>《重庆日落》　/　成片</small><h3>我想让观众先看到屁屁</h3><p>窗外一亮，目光很容易被夕阳带走。我把开头留在隧道里，让人先看清玻璃上的小狗。等列车驶出去，江面才从倒影后面显出来。</p>
  <a data-sky-link href="#screening" data-film-cue="pipi-muse-chongqing">看这段成片　↗</a></div>
  <figure><img src="gallery/frames/pipi-muse-chongqing-0.webp" width="512" height="288" loading="lazy" alt="隧道中映在车窗上的屁屁"><img src="gallery/frames/pipi-muse-chongqing-1.webp" width="512" height="288" loading="lazy" alt="出隧道后江面和倒影叠在一起"></figure>
  </section>
- <section class="star-data" aria-label="我的收集">${fc}</section>
  ${qs}
  </div>`,
   };
@@ -8981,7 +9034,73 @@ var wc = {
   },
   Tc = (e) => (Object.hasOwn(wc, e) ? wc[e] : -1),
   Ec = { 0: oc, 8: qo, 9: Jo };
+// Keep the opening spread in the first paint. Queue complete DOM sections, not
+// clipped copies. Input, anchor lookup and history snapshots can drain the queue.
+function stageReading(book, id, source, immediate) {
+  const target = {2:'.research-story', 3:'[data-series="materials"]', 4:'.np-site', 5:'.projection'}[id];
+  if (!target || immediate) {
+    book.innerHTML = source;
+    return;
+  }
+  const template = document.createElement('template');
+  template.innerHTML = source;
+  const essay = template.content.firstElementChild;
+  const first = essay.querySelector(target);
+  if (!first || first.parentElement !== essay) {
+    book.replaceChildren(template.content);
+    return;
+  }
+  const rest = document.createDocumentFragment();
+  while (first.nextSibling) rest.append(first.nextSibling);
+  const batches = [];
+  if (id === 2) {
+    const deck = first.querySelector('.proof-deck');
+    if (deck) {
+      // Start the real image request now, even if layout waits for a frame.
+      deck.remove();
+      document.adoptNode(deck);
+      es(deck);
+      batches.push(() => first.append(deck));
+    }
+  }
+  book.replaceChildren(template.content);
+  batches.push(() => {
+    essay.append(rest);
+    restSetup();
+  });
+  function restSetup() {
+    if (id === 5) {
+      essay.querySelectorAll('.proof-deck').forEach(es);
+      Fa(essay.querySelector('[data-splice]'));
+    }
+    if (id === 4) Qs(essay.querySelector('[data-part="light"]'));
+    if (id === 3) initDesk(essay);
+    essay.querySelectorAll('[data-plan]').forEach(zo);
+  }
+  const controller = new AbortController();
+  const stop = () => {
+    controller.abort();
+    delete book.finishReading;
+    delete book.stopReading;
+  };
+  const flush = () => {
+    stop();
+    while (batches.length) batches.shift()();
+  };
+  const next = () => requestAnimationFrame(() => setTimeout(() => {
+    if (controller.signal.aborted) return;
+    batches.shift()();
+    if (batches.length) next();
+    else stop();
+  }, 0));
+  book.stopReading = stop;
+  book.finishReading = flush;
+  for (const event of ['keydown','beforematch','beforeprint','wheel','touchmove'])
+    window.addEventListener(event, flush, {capture:true, passive:true, signal:controller.signal});
+  next();
+}
 function Dc(e) {
+  e.stopReading?.();
   e.querySelectorAll('.projection video').forEach(releaseFilm);
   (e.querySelector(`.star-case`)?.release?.(),
     e.querySelector(`.agents-art`)?.release?.(),
@@ -8990,7 +9109,7 @@ function Dc(e) {
 function Oc(e, t, n, r) {
   (Dc(e),
     e.querySelectorAll(`video`).forEach((e) => e.pause()),
-    (e.innerHTML = Sc[t] ?? Ec[t]),
+    stageReading(e, t, Sc[t] ?? Ec[t], r || history.state?.restoreArticle || history.state?.iceZoom),
     (e.dataset.caseId = t),
     (e.querySelector(`h2`).id = `reading-title`),
     e
@@ -9003,8 +9122,14 @@ function Oc(e, t, n, r) {
   (e.querySelectorAll(`[data-plan]`).forEach(zo),
     t === 0 && sc(e),
     t === 2 && ic(e.querySelector(`.agents-art`)),
-    t === 3 &&
-      (ec(i(`search`)),
+    !e.finishReading && t === 3 && initDesk(e),
+    t === 6 && channelReport(e.querySelector("[data-channel-report]")),
+    !e.finishReading && t === 5 && Fa(e.querySelector(`[data-splice]`)),
+    t === 4 && (e.finishReading || Qs(i(`light`)), Ko(e)));
+}
+function initDesk(e) {
+  let i = (t) => e.querySelector(`[data-part="` + t + `"]`);
+  (ec(i(`search`)),
       nc(i(`flow`), {
         note: `寄样时附技术报告`,
         write(t) {
@@ -9014,16 +9139,14 @@ function Oc(e, t, n, r) {
             }));
         },
       }),
-      Cc(e)),
-    t === 6 && channelReport(e.querySelector("[data-channel-report]")),
-    t === 5 && Fa(e.querySelector(`[data-splice]`)),
-    t === 4 && (Qs(i(`light`)), Ko(e)));
+      Cc(e));
 }
 function kc(e, t) {
+  e.finishReading?.();
   ((t === `proposal` || t === `skill`) &&
     (e
       .querySelector(`[data-series="research"]`)
-      ?.selectPage?.(t === `proposal` ? `18` : `01`),
+      ?.selectPage?.(t === `proposal` ? `18` : Yo.research[firstResearchSlide].file),
     (t = `skill`)),
     t === "formula" && (e.querySelector(".assessment details").open=true),
     t === `evidence` && (t = `site`),
@@ -9045,6 +9168,7 @@ function kc(e, t) {
     a.scrollIntoView({ block: `start`, behavior: `instant` }));
 }
 function Ac(e) {
+  e.finishReading?.();
   return {
     channel: e.querySelector("[data-channel-report]")?.snapshot?.(),
     splice: e.querySelector(`[data-splice]`)?.snapshot?.(),
@@ -9061,6 +9185,7 @@ function Ac(e) {
   };
 }
 function jc(e, t) {
+  e.finishReading?.();
   if (!t) return;
   if(t.channel)e.querySelector("[data-channel-report]")?.restore?.(t.channel);
   (t.splice != null && e.querySelector(`[data-splice]`)?.restore?.(t.splice),
@@ -9195,17 +9320,17 @@ var Mc = `modulepreload`,
     `<button class="scroll-prompt">跟屁屁出发 <span aria-hidden="true">↓</span><span class="scroll-line"></span></button>`,
   ),
   Wc = Fr(
-    `<div class="loading-screen" role="status" aria-live="polite"><span class="loading-percentage"> </span> <div class="loading-track"><div></div></div> <span class="loading-credit">正在载入冰屋，可先阅读</span> <nav class="reading-links" aria-label="直接阅读"><button>目录</button></nav></div>`,
+    `<div class="loading-screen" role="status" aria-live="polite"><span class="loading-percentage"> </span> <div class="loading-track"><div></div></div> <span class="loading-credit">正在载入冰屋，可先阅读</span></div>`,
   ),
   Gc = Fr(
     `<button class="snow-row"><small aria-hidden="true"></small><span> </span> <i aria-hidden="true"> </i> <!></button>`,
   ),
   Kc = Fr(
-    `<section class="error-screen snow-edition" aria-label="作品集 · 阅读版"><div class="paper-cover"><header><!> <h1>江涛　 /　 药学硕士 · 化妆品原料研究</h1></header> <div class="plate-caption"><p>如果另一个我，拥有我积累的知识与经验，<br/>他能做到什么？</p></div></div> <div class="snow-index"><div class="snow-pages"><div class="index-id"><span>精选作品</span><span>01 — 06</span></div> <!> <div class="paper-last"><button>关于我</button> <button>个人履历</button> <a href="films.html">公司视频目录</a> <button>目录</button></div> <div class="paper-retry"><span>三维场景暂不可用</span> <button data-ice-retry="" aria-describedby="scene-retry">重新载入</button></div> <div role="status" id="scene-retry"></div></div></div></section>`,
+    `<section class="error-screen snow-edition" aria-label="作品集 · 阅读版"><div class="paper-cover"><header><!> <h1>江涛｜药学硕士 · 化妆品原料产品经理</h1></header> <div class="plate-caption"><p>如果另一个我，拥有我积累的知识与经验，<br/>他能做到什么？</p></div></div> <div class="snow-index"><div class="snow-pages"><div class="index-id"><span>精选作品</span><span>01 — 06</span></div> <!> <div class="paper-last"><button>关于我</button> <button>个人履历</button> <a href="films.html">公司视频目录</a> <button>目录</button></div> <div class="paper-retry"><span>三维场景暂不可用</span> <button data-ice-retry="" aria-describedby="scene-retry">重新载入</button></div> <div role="status" id="scene-retry"></div></div></div></section>`,
   ),
   qc = Fr(`<i></i> `, 1),
   Jc = Fr(
-    `<div></div> <main class="journey" aria-label="江涛的作品导览"><section class="semantic-section intro-section" aria-label="雪山冰屋"><h1 class="sr-only">江涛 / ANOTHER ME</h1></section> <section id="portfolio" class="semantic-section portfolio-section" aria-label="六件作品"></section> <section id="connect" class="semantic-section connect-section" aria-label="关于我"></section></main> <div><header class="brand-block"><!> <button class="brand" aria-label="ANOTHER ME · 回到起点"><span class="sr-only">ANOTHER ME</span> <!></button> <div>江涛　/　药学硕士 · 化妆品原料研究</div></header> <aside><p>如果另一个我，拥有我积累的知识与经验，<br/>他能做到什么？</p></aside> <!> <!> <footer class="bottom-controls"><div class="bottom-left"><!></div> <button class="directory" aria-haspopup="dialog"><i aria-hidden="true"></i>目录</button></footer></div> <!> <!> <dialog aria-labelledby="reading-title"><div class="backline"><span class="reading-location" aria-hidden="true"><svg viewBox="0 0 34 33" fill-rule="evenodd" fill="currentColor"><path d="M0 32L8.3 7.1Q10.7-.4 16.6-.4Q22.5-.4 24.9 7.1L33.2 32H26.1L23.95 25.2H9.25L7.1 32ZM11.1 19.4H22.1L18.6 8.4Q17.8 5.9 16.6 5.9Q15.4 5.9 14.6 8.4Z"></path></svg> <b>ANOTHER ME</b> <!></span> <button class="close-project"><!> </button></div> <article class="book"></article></dialog>`,
+    `<div></div> <main class="journey" aria-label="江涛的作品导览"><section class="semantic-section intro-section" aria-label="雪山冰屋"><h1 class="sr-only">江涛 / ANOTHER ME</h1></section> <section id="portfolio" class="semantic-section portfolio-section" aria-label="六件作品"></section> <section id="connect" class="semantic-section connect-section" aria-label="关于我"></section></main> <div><header class="brand-block"><!> <button class="brand" aria-label="ANOTHER ME · 回到起点"><span class="sr-only">ANOTHER ME</span> <!></button> <div>江涛｜药学硕士 · 化妆品原料产品经理</div></header> <aside><p>如果另一个我，拥有我积累的知识与经验，<br/>他能做到什么？</p></aside> <!> <!> <footer class="bottom-controls"><div class="bottom-left"><!></div> <button class="directory" aria-haspopup="dialog"><i aria-hidden="true"></i>目录</button></footer></div> <!> <!> <dialog aria-labelledby="reading-title"><div class="backline"><span class="reading-location" aria-hidden="true"><svg viewBox="0 0 34 33" fill-rule="evenodd" fill="currentColor"><path d="M0 32L8.3 7.1Q10.7-.4 16.6-.4Q22.5-.4 24.9 7.1L33.2 32H26.1L23.95 25.2H9.25L7.1 32ZM11.1 19.4H22.1L18.6 8.4Q17.8 5.9 16.6 5.9Q15.4 5.9 14.6 8.4Z"></path></svg> <b>ANOTHER ME</b> <!></span> <button class="close-project"><!> </button></div> <article class="book"></article></dialog>`,
     1,
   );
 function Yc(e, t) {
@@ -9213,6 +9338,12 @@ function Yc(e, t) {
   let n, r, i, a;
   function o(e) {
     return a?.label(e);
+  }
+  const gate = document.getElementById('ice-gate');
+  function resetGate() {
+    gate.dataset.choice = '';
+    gate.querySelector('output').textContent = '';
+    gate.querySelector('[data-go=guide]').setAttribute('aria-pressed','false');
   }
   function s() {
     document.getElementById(`ice-boot`)?.remove();
@@ -9352,11 +9483,9 @@ function Yc(e, t) {
     (I(_, n, !0),
       I(f, e, !0),
       V(c) && !V(u) && a?.setDetail(!0),
-      i.open || i.showModal(),
-      (!n&&!history.state?.menuFocus&&i.contains(document.activeElement)&&document.activeElement!==i.querySelector('button'))&&i.querySelector('button')?.focus({preventScroll:true}),
-      i.scrollTop && (i.scrollTop=0),
+      i.open ? (i.scrollTop = 0) : i.showModal(),
       r || Oc(m, e, ee, n),
-      (history.state?.menuFocus && e===0 || !i.contains(document.activeElement)) && (
+      (history.state?.menuFocus && e===0 || !i.contains(document.activeElement) || (!n && document.activeElement !== i.querySelector("button"))) && (
         (e === 0 && history.state?.menuFocus
           ? m.querySelector(history.state.menuFocus)
           : null) || i.querySelector(`button`)
@@ -9513,6 +9642,27 @@ function Yc(e, t) {
     (V(f) !== null && se(), a?.navigate(Aa[e]));
   }
   function j() {
+    const zoom = history.state?.iceZoom;
+    const current = m.querySelector('[data-zoom-view][open]');
+    if (current) {
+      const sameArticle = current.closest('.book').dataset.caseId === String(V(f)) &&
+        current.articleHash === location.hash;
+      current.dismiss();
+      if (sameArticle && !zoom) return;
+    }
+    routeArticle();
+    // Forward traversal or reload: reconstruct the existing layer without
+    // pushing a second entry, including when the article itself was a deep link.
+    if (zoom && zoom.hash === location.hash && i.open) {
+      m.finishReading?.();
+      const deck = Array.from(m.querySelectorAll('[data-series]')).find(d => d.dataset.series === zoom.series);
+      if (!deck) return;
+      deck.restore(zoom.slide);
+      i.scrollTop = zoom.top;
+      deck.openZoom(true);
+    }
+  }
+  function routeArticle() {
     let e = location.hash.slice(1),
       t = history.state?.restoreArticle;
     if (
@@ -9630,7 +9780,35 @@ function Yc(e, t) {
     function t(t) {
       e && (s(), I(u, String(t), !0), a?.dispose(), (a = void 0), j());
     }
-    let o = new Promise((e) => requestAnimationFrame(() => setTimeout(e, 0)));
+    // Give the first reading request a head start. Never hold the guide for a failed image.
+    let startScene, firstFigure;
+    const o = new Promise(done => { startScene = done; });
+    function prioritizeFigure() {
+      if (firstFigure) return;
+      firstFigure = new Image();
+      firstFigure.fetchPriority = 'high';
+      firstFigure.src = './gallery/research/' + Yo.research[firstResearchSlide].file + '.png';
+      // Leave the main thread free for the menu and its first transition.
+      setTimeout(startScene, location.hash === '#orca' ? 900 : 1900);
+    }
+    function choose() {
+      if (i.open || V(u)) return resetGate();
+      if (gate.dataset.choice === 'read') {
+        resetGate();
+        prioritizeFigure();
+        gate.querySelector('[data-go=read]').focus({preventScroll:true});
+        E(0);
+      } else if (gate.dataset.choice === 'guide') {
+        startScene();
+        if (V(c)) { resetGate(); A(1); }
+      }
+    }
+    gate.addEventListener('choose',choose);
+    if (location.hash === '#orca' || location.hash === '#works') prioritizeFigure();
+    if (gate.dataset.choice) choose();
+    requestAnimationFrame(() => {
+      if (!firstFigure) setTimeout(() => { if (!firstFigure) startScene(); }, location.hash ? 0 : 900);
+    });
     Promise.all([
       Lc(
         () => import(`./Experience-76d86cb48008.js?collect=1230`),
@@ -9645,6 +9823,7 @@ function Yc(e, t) {
             a = new o({
               host: n,
               journey: r,
+              isReading: () => i.open,
               reduced: matchMedia(`(prefers-reduced-motion: reduce)`).matches,
               onProgress: (e) => {
                 if(e>0.18 && !seedRequested && !i.open && matchMedia('(max-width:699px)').matches)prepareSkySurface()
@@ -9661,6 +9840,10 @@ function Yc(e, t) {
                   I(c, !0),
                   requestAnimationFrame(s),
                   i.open ? a?.setDetail(!0) : j());
+                if (gate.dataset.choice === 'guide') {
+                  resetGate();
+                  if (!i.open && !location.hash && !scrollY) A(1);
+                }
               },
               onState: (e) => {
                 if(e.project>=3 && !e.transition && !seedRequested && !i.open)
@@ -9725,6 +9908,7 @@ function Yc(e, t) {
           (e = !1),
           Dc(m),
           a?.dispose(),
+          gate.removeEventListener("choose", choose),
           window.removeEventListener(`popstate`, ye),
           window.removeEventListener(`keydown`, p, !0));
       }
@@ -9891,7 +10075,6 @@ function Yc(e, t) {
         a = L(i);
       let o;
       M(i);
-      var s = an(R(i, 4));
       (M(t),
         Cn(
           (e) => {
@@ -9900,7 +10083,6 @@ function Yc(e, t) {
           },
           [() => (V(l) ? String(V(l)).padStart(2, `0`) + `%` : `准备中`)],
         ),
-        Er(`click`, s, () => E(0)),
         U(e, t));
     };
   Yr(Ke, (e) => {
@@ -9996,6 +10178,7 @@ function Yc(e, t) {
           "reading-ice": V(ae),
         })),
         (Ee.inert = !V(c) || !!V(u)),
+        (gate.hidden = !!V(u) || (V(c) && V(d).chapter !== 'igloo')),
         (Ne = vi(Me, 1, `copyright`, null, Ne, {
           hidden: V(d).chapter !== `igloo`,
         })),

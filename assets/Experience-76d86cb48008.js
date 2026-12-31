@@ -150,6 +150,10 @@ import {Finale} from "../finale-76d86cb48008.js?collect=1230";const OrbitGroup=a
     );
   }
   texture(t, n = !0, r = !1) {
+    // Keep desktop originals. Compact files start at the original 1024px mip.
+    const compact = matchMedia('(max-width: 699px)').matches &&
+      /^(?:igloo\/(?:ground|ground_sansigloo|mountain|igloo|igloo_exploded)_color|cubes\/cube[13]_normal)\.ktx2$/.test(t);
+    const file = compact ? 'compact/' + t.split('/').pop() : t;
     let i = `${t}:${n}:${r}`;
     return (
       this.textures.has(i) ||
@@ -157,7 +161,7 @@ import {Finale} from "../finale-76d86cb48008.js?collect=1230";const OrbitGroup=a
           i,
           this.track(
             this.ktx
-              .loadAsync(`/jiangtao-portfolio/assets/images/${t}`)
+              .loadAsync(`/jiangtao-portfolio/assets/images/${file}`)
               .then(
                 (t) => (
                   (t.colorSpace = n ? e : ``),
@@ -1697,6 +1701,8 @@ uniform float uTime;
 uniform float uReveal;
 uniform float uExplode;
 uniform float uMotion;
+uniform vec4 uFlex; // filtered hand displacement, original lift progress, device weight
+varying float vStress;
 attribute float batchId;
 uniform vec4 uBricks[6];
 uniform float uEdge;
@@ -1751,6 +1757,39 @@ void main() {
   float relay=uSource.w<0.?0.:smoothstep(.0,.19,uSource.w-delay)*(1.-smoothstep(.27,.86,uSource.w-delay));
   float push=uSource.w<0.?0.:step(travel,.025)*smoothstep(.0,.22,uSource.w);
   vTransfer=vec3(localHit,relay*uEdge,push*uEdge);
+  // Rigid ice only. The base stays planted and the original focus anchors stay still.
+  vStress=0.;
+  float q=uFlex.z;
+  if(q<.31 && (q>0. || dot(uFlex.xy,uFlex.xy)>0.)){
+    float course=smoothstep(.05,2.95,centr.y);
+    float sway=.19+.81*course;
+    float contact=exp(-22.*dot(diff,diff))*nearSide;
+    float grip=1.-.65*chosen*uEdge;
+    vec2 hand=uFlex.xy*(1.-smoothstep(.0,.10,q))*grip;
+    float wind=hand.x-.28*hand.y;
+    float tiltHand=dot(hand,vec2(.47,.86));
+    // A wave climbs the courses; a short inward squeeze precedes the existing flight.
+    float j=max(0.,q-.022*course-.012*zeta);
+    float rise=smoothstep(0.,.115,j);
+    float loose=rise*(1.-smoothstep(.105,.148,j));
+    float lock=smoothstep(.10,.149,j)*(1.-smoothstep(.149,.226,j));
+    float beat=sin(35.*j+264.*j*j+1.8*seed);
+    float shiver=(.38*sqrt(rise)+.62*rise)*(1.-smoothstep(.105,.18,j))*beat;
+    float strength=uFlex.w*sway;
+    float stretch=(.049*loose+.027*shiver-.066*lock)*strength;
+    vec3 radial=normalize(centr-vec3(0.,-.48,-.74));
+    vec3 tangent=vec3(.7071,0.,.7071);
+    pos+=radial*(stretch+.030*contact*tiltHand);
+    pos+=tangent*(sway*wind*(.031+.029*contact)+.020*strength*shiver);
+    pos.y+=sway*hand.y*(.016+.017*contact)+strength*(.021*shiver-.021*lock);
+    float twist=.017*wind*sway+.028*contact*tiltHand+strength*(.033*shiver+.032*(seed-.5)*loose);
+    mat3 flex=rotateZ(twist)*rotateY(-.56*twist);
+    pos-=local;
+    local=flex*local;
+    pos+=local;
+    vIceNormal=flex*vIceNormal;
+    vStress=(.38*loose+.72*lock+.14*shiver)*strength+.10*contact*length(hand);
+  }
   if(t>.015){
     vec3 arm=centr-vec3(0.,0.,-.74);
     vec2 ray=normalize(arm.xz+.02);
@@ -1783,6 +1822,7 @@ void main() {
   Qe = `
 uniform sampler2D uMap;
 uniform sampler2D uExplodedMap; uniform float uExplode;
+varying float vStress;
 uniform float uEdge;
 uniform float uNight;
 varying vec3 vIceNormal,vIceCoord;
@@ -1930,6 +1970,7 @@ void main() {
   }
   float frost=smoothstep(.08,.46,uExplode);
   float edge=pow(rim,2.)+.46*smoothstep(.72,.99,vEmission);
+  color+=vec3(.082,.152,.20)*vStress*edge*(.35+.65*shell);
   float sunlit=max(.0,dot(N,normalize(vec3(.36,.71,.64))));
   color=mix(color,color*vec3(.60,.77,.98)+vec3(.32,.47,.66)*edge+vec3(.21,.18,.14)*sunlit*sunlit,frost);
   color+=vec3(.53,.74,1.)*exp(-8.*abs(uExplode-.195+.034*vIceCoord.y))*edge;
@@ -2053,6 +2094,29 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
     look = new P();
     previous = new P();
     physical = new P();
+    flex = new pe(0,0,0,0);
+    kick = new P();
+    pressIce(dx,dy) {
+      if(this.touch.matches || this.reveal.value<.95 || this.guide.hit(this.physical.x,this.physical.y))return;
+      this.kick.x=o.clamp(this.kick.x+dx/18,-1.22,1.22);
+      this.kick.y=o.clamp(this.kick.y+dy/18,-1.22,1.22);
+    }
+    updateIce(dt,q,reduced) {
+      const f=this.flex, k=this.kick;
+      f.z=q;
+      f.w=this.touch.matches ? .57 : 1;
+      if(!(f.x || f.y || k.x || k.y))return;
+      if(reduced || q>.1 || !this.tracking || this.touch.matches || this.reveal.value<.95){
+        f.x=f.y=k.x=k.y=0;
+        return;
+      }
+      // Exact underdamped response. Pointer deltas supply impulse, never lift.
+      const decay=Math.exp(-8.7*dt), c=Math.cos(22*dt)*decay, s=Math.sin(22*dt)*decay;
+      const x=f.x, y=f.y;
+      f.x=o.clamp(x*c+k.x*s,-1,1); f.y=o.clamp(y*c+k.y*s,-1,1);
+      k.x=k.x*c-x*s; k.y=k.y*c-y*s;
+      if(Math.abs(f.x)+Math.abs(f.y)+Math.abs(k.x)+Math.abs(k.y)<.003)f.x=f.y=k.x=k.y=0;
+    }
     brickAt(e, t) {
       return !this.tracking || this.guide.hit(e, t)
         ? (this.notes.clearHover(), -1)
@@ -2150,6 +2214,7 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
             uExplode: { value: 0 },
             uMotion: { value: 1 },
             uBricks: { value: this.notes.offsets },
+            uFlex: { value: this.flex },
           },
           vertexShader: Ze,
           fragmentShader: Qe,
@@ -2199,6 +2264,10 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
         this.squalls.update(e, n, s, a),this.spindrift.visible=!!a && n>.07 && n<.954,
         this.mist.forEach((e) => (e.visible = s > 0.65)));
       let c = o.smoothstep(n, 0.08, 0.9);
+      const liftProgress=o.clamp(n*1.12,0,1)*a;
+      this.updateIce(t,liftProgress,i);
+      // Ease into release inside the original glide. Rejoin its exact timing at .46.
+      const load=.88*Math.min(.13,liftProgress)*(1-o.smoothstep(liftProgress,.13,.46));
       ((this.dome.material.uniforms.uDark.value = c),
         (this.dome.material.uniforms.uBuild.value = s),
         this.materials.forEach((t) => {
@@ -2207,7 +2276,7 @@ var W = (e, t, n) => o.smoothstep(n, e, t),
         (this.igloo.material.uniforms.uTime.value = e * a),
         (this.igloo.material.uniforms.uMotion.value = a),
         (this.igloo.material.uniforms.uExplode.value =
-          o.clamp(n*1.12,0,1)*a),
+          liftProgress-load),
         (this.air.value =
           o.smoothstep(s, 0.71, 0.97) * (1 - o.smoothstep(n, 0.24, 0.62))));
       let l = (1 - this.reveal.value) * a,
@@ -4811,7 +4880,9 @@ var Ot = class {
   motionQuery = matchMedia(`(prefers-reduced-motion: reduce)`);
   pixelRatio;
   frameTimes = [];
-  detailOpen = !1;
+  // Finale binds input while shaders are still compiling. Block scene gestures
+  // until its scroll trigger exists, including touches inside a reading dialog.
+  detailOpen = !0;
   idleSince = 0;
   handheld = matchMedia("(pointer:coarse)").matches || innerWidth<700;
   low =
@@ -5018,6 +5089,7 @@ var Ot = class {
           },
         })),
         (this.trigger = this.scrollTween.scrollTrigger),
+        (this.detailOpen = this.options.isReading()),
         (this.ready = !0),
         (this.renderer.domElement.dataset.ready = `true`),
         (this.renderer.domElement.dataset.particleCount = String(
@@ -5059,7 +5131,9 @@ var Ot = class {
   }
   render = (stamp) => {
     if (!this.ready || this.disposed || !this.visibility) return;
-    if(this.detailOpen && !this.dirty && performance.now()*.001-this.idleSince>.30)return;
+    // Keep the original fade on fast devices. A covered, settled frame needs no redraw.
+    if(this.detailOpen && !this.dirty &&
+       (this.low || this.constrained || performance.now()*.001-this.idleSince>.30))return;
     if(this.handheld && this.frame>12 && !this.dirty && !this.detailOpen && this.lastRender===this.scroll.value &&
        !this.finale?.flight && performance.now()-this.mobileActive>2700 &&
        (this.scroll.value<.001 || (this.gallery.selected!==5 && this.scroll.value<.44)) &&
@@ -5082,6 +5156,7 @@ var Ot = class {
           performance.now()-this.mobileActive>2300) ? 1/65 : this.handheld ? 1/125 : 1/180))
     )
       return;
+    if(!this.detailOpen && !this.reduced && this.frame>12)this.tuneMotion(stamp);
     this.lastStamp=stamp;
     ((this.dirty = !1), (this.lastRender = this.scroll.value));
     let t = Math.min(e - this.lastTime, 0.05);
@@ -5213,22 +5288,32 @@ var Ot = class {
       ((this.renderer.domElement.dataset.chapter = m.chapter),
         (this.renderer.domElement.dataset.progress = n.toFixed(3)));
     }
-    if(this.frame>55 && !this.detailOpen && !this.reduced && !this.finale?.flight &&
-       (!this.handheld || performance.now()-this.mobileActive<2000) && this.frame%4===0){
-      this.frameTimes.push(t);
-      if(this.frameTimes.length>=18){
-        const times=this.frameTimes.sort((a,b)=>a-b);
-        const cap=Math.min(devicePixelRatio,this.low?1:this.handheld?1.28:1.3,Math.sqrt((this.handheld?58e4:28e5)/(innerWidth*innerHeight)));
-        let ratio=this.pixelRatio;
-        if(times[9]>.034 && times[13]>.038)ratio=Math.max(Math.min(1,cap),ratio-.1);
-        if(times[15]<.018 && performance.now()-(this.qualityAt||0)>6000)ratio=Math.min(cap,ratio+.1);
-        if(Math.abs(this.pixelRatio-ratio)>.01){
-          this.pixelRatio=ratio;this.qualityAt=performance.now();this.resize();
-        }
+  };
+  tuneMotion(stamp) {
+    const moving=!!this.finale?.flight || this.lastRender!==this.scroll.value || Math.abs(this.velocity)>.01;
+    const gap=stamp-this.lastStamp;
+    if(moving)this.lastMotion=stamp;
+    // Measure rendered frames, including flights, but ignore warm-up, idle throttling and tab resumes.
+    if((moving || this.finale?.onStage) && gap>0 && gap<250){
+      this.frameTimes.push(gap);
+      if(this.frameTimes.length===12){
+        const slow=this.frameTimes.filter(t=>t>32).length;
+        if(slow>=7)this.constrained=true;
+        else if(slow<=1)this.constrained=false;
         this.frameTimes.length=0;
       }
+    }else this.frameTimes.length=0;
+    const resting=stamp-(this.lastMotion??-Infinity)>650;
+    const cap=Math.min(devicePixelRatio,this.low?1:this.handheld?1.28:1.3,
+      Math.sqrt((this.handheld?58e4:28e5)/(this.viewW*this.viewH)));
+    const ratio=this.constrained && !resting?Math.min(1,cap):cap;
+    // Never resize after drawing. Resize and repaint in the same frame, with hysteresis.
+    if(Math.abs(ratio-this.pixelRatio)>.01 && (resting || stamp-(this.qualityAt??-Infinity)>1000)){
+      this.pixelRatio=ratio;
+      this.qualityAt=stamp;
+      this.resize();
     }
-  };
+  }
   stepGallery(e) {
     if (!this.ready || this.detailOpen || this.disposed) return;
     if(this.finale)this.finale.flight=null;
@@ -5265,7 +5350,13 @@ var Ot = class {
     ((this.dirty = !0), this.chamber.sculpture?.setShape(e, this.reduced));
   }
   setDetail(e) {
-    if(this.finale)this.finale.lastTick=null;
+    if(this.finale){
+      this.finale.lastTick=null;
+      if(e){
+        this.finale.cancel();
+        if(this.finale.flight)this.finale.jump(this.finale.flight.to);
+      }
+    }
     if(!e && this.finale?.returnTo){
       const button=this.finale.returnTo;
       this.finale.returnTo=null;
@@ -5295,7 +5386,10 @@ var Ot = class {
             (this.hero.notes.highlight(t), (this.dirty = !0));
         }
       } else
-        (this.pointerTarget.set(
+        (this.ready && this.hero.tracking && !this.scroll.value && e.pointerType==='mouse' &&
+          this.hero.pressIce(e.clientX-(this.pointerTarget.x+1)*innerWidth*.5,
+            (1-this.pointerTarget.y)*innerHeight*.5-e.clientY),
+          this.pointerTarget.set(
           (e.clientX / innerWidth) * 2 - 1,
           1 - (e.clientY / innerHeight) * 2,
         ),
@@ -5352,6 +5446,10 @@ var Ot = class {
         this.renderer.setAnimationLoop(this.visibility ? this.render : null));
   };
   onMotionChange = (e) => {
+    if(e.matches && this.finale){
+      this.finale.flight=null;
+      this.finale.cancel();
+    }
     if(e.matches && !this.chamber.sculpture)this.ensureChamber().catch(this.options.onError);
     (e.matches && this.skipIntro(),
       (this.dirty = !0),

@@ -55,7 +55,7 @@ function sync(){
  if(location.hash==="#creator")return location.replace("./#study-creator")
  const r=rows[location.hash.match(/^#video-(\d+)$/)?.[1]]
  if(!r)return modal.close()
- $('#watch').innerHTML=`<small>谦语千讯　/　${r.date}</small><h2 id=title>${r.title}</h2><p>${views(r)} 播放　${r.share} 分享</p><img src="film-media/${r.key}-code.png" alt="${r.title} 微信视频号观看码"><p>微信扫码观看</p>`
+ $('#watch').innerHTML=`<small>微信视频号「谦语千讯」　/　${r.date}</small><h2 id=title>${r.title}</h2><p>${views(r)} 播放　${r.share} 分享</p><img src="film-media/${r.key}-code.png" alt="${r.title} 微信视频号观看码"><p>用微信扫码。若在同一部手机上，可试着截屏，再从微信「扫一扫」的相册选图识别。</p>`
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }

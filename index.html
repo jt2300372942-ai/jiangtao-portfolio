@@ -42,8 +42,10 @@
         } finally { clearTimeout(timer) }
       })
     </script>
-    <noscript><style>#ice-recovery{display:block}#ice-recovery p{display:none}</style></noscript>
+    <noscript><style>#ice-gate{display:none}#ice-recovery{display:block}#ice-recovery p{display:none}</style></noscript>
     <title>ANOTHER ME · 江涛</title>
+    <script defer src="./reels.js"></script><script defer src="./social.js"></script>
+    <link rel="modulepreload" crossorigin fetchpriority="high" href="./edition.js">
     <script type="module" crossorigin src="./assets/index-76d86cb48008.js?collect=1230"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BnOZsBWV.css?collect=1230">
   <link rel="stylesheet" href="./signal-76d86cb48008.css?collect=1230"><script type="module" src="./signal.js?collect=1230"></script><style>
@@ -177,27 +179,8 @@
  .book .np-sheet table{font:clamp(10px,2.88vw,15px)/1.4 Consolas,monospace}
  .book .np-sheet caption{font-size:13px}
 }
-</style><script src="./reels.js"></script><script src="./social.js"></script>
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.js" as="fetch" crossorigin />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/basis/basis_transcoder.wasm" as="fetch" crossorigin />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_wasm_wrapper.js" as="fetch" crossorigin />
-    <link rel="preload" href="/jiangtao-portfolio/assets/libs/draco/draco_decoder.wasm" as="fetch" crossorigin />
-    <link rel="modulepreload" crossorigin fetchpriority="high" href="./assets/index-76d86cb48008.js?collect=1230">
-    <link rel="modulepreload" crossorigin href="./assets/Experience-76d86cb48008.js?collect=1230">
-    <link rel="modulepreload" crossorigin href="./assets/three-557da1b8b4.js">
-    <link rel="modulepreload" crossorigin href="./assets/animation-BZVPcu9T.js">
-    <link rel="modulepreload" crossorigin href="./edition.js">
-    <link rel="modulepreload" crossorigin href="./finale-76d86cb48008.js?collect=1230">
-    <link rel="modulepreload" crossorigin href="./mechanism-76d86cb48008.js?perf=46319">
-    <link rel="modulepreload" crossorigin href="./gaze.js">
-    <link rel="preload" as="fetch" crossorigin href="./assets/geometry-attributes.json">
-    <link rel="preload" as="fetch" crossorigin href="./night/hero/pipi.glb">
-    <link rel="preload" as="fetch" crossorigin href="./assets/geometries/igloo.drc">
-    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/igloo_exploded_color.ktx2">
-    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/igloo_color.ktx2">
-    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/ground_color.ktx2">
-    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/ground_sansigloo_color.ktx2">
-    <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/images/igloo/mountain_color.ktx2">
+</style>
+    <link rel="stylesheet" href="./entry.css">
 <style>
 body .floe-map [aria-current] i {box-shadow:none}
 body .floe-map i::before{will-change:opacity;content:"";position:absolute;inset:-13px;background:radial-gradient(circle,#f4d49a73, #f4d49a2e 36%,transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
@@ -227,6 +210,7 @@ body .floe-map [aria-current] i::before{opacity:1}
       </nav>
     </section>
     <div id="ice-boot" aria-hidden="true">
+      <div class="intro-sign"><strong>ANOTHER ME</strong><span>江涛｜药学硕士 · 化妆品原料产品经理</span></div>
       <div class="seal">
         <svg viewBox="0 0 120 78" fill="none" stroke="#53647c" stroke-linecap="round" stroke-linejoin="round">
           <ellipse cx="60" cy="67" rx="57" ry="6" opacity=".28" stroke-dasharray="1 4"/>
@@ -238,6 +222,30 @@ body .floe-map [aria-current] i::before{opacity:1}
         </svg>
       </div>
     </div>
+    <div id="ice-gate">
+      <p>我用 AI 搭建了一个原料工作台，<span>约 20 位同事用它查过产品资料和配方。</span></p>
+      <output aria-live="polite"></output>
+      <nav aria-label="进入作品集">
+        <button type="button" data-go="guide" aria-pressed="false">跟屁屁出发 <span aria-hidden="true">↓</span></button>
+        <button type="button" data-go="read" aria-haspopup="dialog">直接查看作品</button>
+      </nav>
+    </div>
+    <script>
+      // Capture the first tap even while the reading module is still in flight.
+      {
+        const gate=document.getElementById('ice-gate')
+        gate.onclick=event=>{
+          const button=event.target.closest('button[data-go]')
+          if(!button)return
+          const next=button.dataset.go
+          gate.dataset.choice=next==='guide' && gate.dataset.choice==='guide'?'':next
+          const guide=gate.dataset.choice==='guide'
+          gate.querySelector('[data-go=guide]').setAttribute('aria-pressed',String(guide))
+          gate.querySelector('output').textContent=guide?'冰屋就绪后自动出发，再点取消':gate.dataset.choice?'正在打开作品目录…':''
+          gate.dispatchEvent(new Event('choose'))
+        }
+      }
+    </script>
     <div id="app"></div>
 
   </body>

@@ -256,7 +256,7 @@ function paint(now){
  if(!reduced.matches)raf=requestAnimationFrame(paint)
 }
 function draw(){
- if(!raf&&dialog.open&&mode!==7&&!document.hidden)raf=requestAnimationFrame(paint)
+ if(wave.isConnected&&!raf&&dialog.open&&mode!==7&&!document.hidden)raf=requestAnimationFrame(paint)
 }
 function move(e){
  if(!dialog.open||mode===7||reduced.matches||!e.isPrimary)return
@@ -287,7 +287,16 @@ function bind(){
  dialog=document.querySelector('dialog.project-dialog')
  book=dialog?.querySelector('.book')
  if(!book)return requestAnimationFrame(bind)
- const watch=new MutationObserver(sync)
+ // Give the article its first paint before baking the decorative background.
+ // Invalidate pending work on close or if another article replaces this one.
+ let serial=0
+ const watch=new MutationObserver(()=>{
+  const token=++serial
+  if(!dialog.open || !['2','3','4','5'].includes(book.dataset.caseId))return sync()
+  cancelAnimationFrame(raf);raf=0;reset()
+  wave.remove()
+  requestAnimationFrame(()=>setTimeout(()=>{if(token===serial && dialog.open)sync()},0))
+ })
  watch.observe(dialog,{attributes:true,attributeFilter:['open']})
  watch.observe(book,{attributes:true,attributeFilter:['data-case-id']})
  window.addEventListener('pointermove',move,{passive:true,capture:true})

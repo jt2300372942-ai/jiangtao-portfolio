@@ -1,0 +1,76 @@
+/* Persistent home controls. The same two targets survive the reveal. */
+#ice-gate {
+  --side:clamp(18px,5.25vw,104px);
+  --foot:clamp(18px,6.25svh,80px);
+  position:fixed;z-index:21;inset:auto 0 0;
+  padding:94px max(var(--side),env(safe-area-inset-right)) max(var(--foot),env(safe-area-inset-bottom)) max(var(--side),env(safe-area-inset-left));
+  color:#f7fbff;background:linear-gradient(to top,#08172cdd,#0f233d99 calc(100% - 96px),transparent);
+  pointer-events:none;text-shadow:0 1px 5px #07182d;
+  font:400 clamp(14px,1.05vw,17px)/1.68 system-ui,sans-serif;
+}
+#ice-gate[hidden],.boot-error #ice-gate,.interface.atStart .bottom-controls{display:none}
+#ice-gate p{margin:0 0 18px;letter-spacing:.02em}
+#ice-gate p span{display:block}
+#ice-gate nav{display:flex;justify-content:space-between;gap:8px}
+#ice-gate button{
+  pointer-events:auto;touch-action:manipulation;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font:500 15px/1.3 system-ui,sans-serif;letter-spacing:.065em;
+  padding:0 18px;min-height:48px;white-space:nowrap;
+  color:#f2f9ff;text-shadow:0 1px 4px #001329;
+  background:linear-gradient(108deg,#07182de8,#233f60c9);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  border:1px solid #bbdcfb99;box-shadow:inset 0 1px #d4edff24;
+}
+#ice-gate button[data-go=guide]{color:#fff3db;border-color:#ffdfa794}
+#ice-gate button::before{content:"";display:block;width:15px;height:7px;border-block:1px solid #c5e9ff;transform:skewX(-26deg)}
+#ice-gate button[data-go=guide]::before{
+  height:13px;width:13px;transform:rotate(45deg);border:1px solid #f0d39c;
+  background:radial-gradient(circle,#ffdea2 0 2px,transparent 3px),linear-gradient(135deg,transparent 43%,#ffe5b855 48%,transparent 54%);
+  box-shadow:0 0 8px #f5d38e49
+}
+#ice-gate button span{font-size:18px;color:#ffdea2}
+#ice-gate button:is(:focus-visible,:hover,[aria-pressed=true]){border-color:#ffdda8;box-shadow:inset 0 0 20px #ffcd7855}
+#ice-gate button:focus-visible{outline:2px solid white;outline-offset:-5px}
+#ice-gate output{display:block;font-size:14px;color:#f9e5bd;margin-bottom:10px}
+#ice-gate output:empty{display:none}
+#ice-boot .intro-sign{position:absolute;top:max(clamp(20px,7.2svh,88px),env(safe-area-inset-top));left:max(clamp(18px,5.25vw,104px),env(safe-area-inset-left));color:#0c2039}
+#ice-boot .intro-sign strong{display:block;font:900 clamp(22px,2.45vw,46px)/1 Arial,sans-serif;letter-spacing:-.03em;margin-bottom:9px}
+#ice-boot .intro-sign span,body .interface.atStart .brand-block .copyright{font:500 clamp(14px,1vw,17px)/1.6 system-ui,sans-serif;letter-spacing:.02em}
+body .drawing~.interface.visible.atStart :is(.copyright,.manifesto){animation:none}
+body .interface.atStart .manifesto{max-width:48vw}
+body .interface.atStart .manifesto p{white-space:normal}
+body .interface.atStart .brand-block .copyright,body .interface.atStart .manifesto{text-shadow:0 0 5px #edf5ff,0 1px 12px #fff}
+body .world.twilight~.interface.atStart :is(.brand-block .copyright,.manifesto){color:white;text-shadow:0 1px 5px #14243b}
+@media(max-width:760px){
+  #ice-gate{--side:clamp(16px,5.1vw,25px);--foot:clamp(14px,2.4svh,21px)}
+  #ice-gate button{font-size:14px;padding-inline:13px;gap:9px;letter-spacing:.04em}
+  #ice-gate p{margin-bottom:14px}
+  #ice-boot .intro-sign{top:max(clamp(19px,3.2svh,28px),env(safe-area-inset-top));left:max(clamp(16px,5.1vw,25px),env(safe-area-inset-left))}
+  #ice-boot .intro-sign strong{font-size:clamp(22px,5.9vw,26px)}
+  #ice-boot .intro-sign span,body .interface.atStart .brand-block .copyright{font-size:clamp(13px,3.6vw,15px);max-width:none}
+  body .interface.atStart .manifesto{top:max(93px,13svh,calc(env(safe-area-inset-top) + 73px));max-width:92vw;font-size:clamp(12px,3.6vw,15px)}
+}
+@media(max-width:365px){
+  #ice-gate{font-size:13px}
+  #ice-gate button{font-size:13px;gap:7px;padding-inline:9px}
+  #ice-gate button span{display:none}
+}
+@media(max-height:600px){
+  #ice-gate{--foot:12px;font-size:13px;padding-top:44px}
+  #ice-gate p{margin-bottom:8px;line-height:1.48}
+  #ice-gate button{min-height:44px}
+  body .loading-screen{padding-top:calc(40svh + 50px)}
+  body .loading-screen .loading-credit{margin-top:8px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #ice-gate{--side:3vw}
+  #ice-gate p span{display:inline}
+  #ice-boot .intro-sign,body .interface.atStart .brand-block{top:max(12px,env(safe-area-inset-top));left:max(3vw,env(safe-area-inset-left))}
+  #ice-boot .intro-sign span,body .interface.atStart .brand-block .copyright{font-size:12px}
+  body .interface.atStart .manifesto{top:14px;right:max(3vw,env(safe-area-inset-right));font-size:12px;max-width:45vw}
+  body .loading-screen{padding-top:calc(33svh + 38px)}
+  body .loading-screen .loading-track{margin-top:5px}
+  body .loading-screen .loading-credit{margin-top:4px}
+}
+@media print{#ice-gate{display:none}}

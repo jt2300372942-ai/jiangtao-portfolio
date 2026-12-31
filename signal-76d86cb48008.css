@@ -256,6 +256,21 @@ dialog.project-dialog[open]:has(.essay,.contents,.bio,.vita){isolation:isolate;b
 @media(max-width:365px){#orbit .orbit-nav{gap:4px;font-size:12px;right:4%}}
 @media(max-height:560px){#orbit .orbit-nav{top:calc(7.2% - 21px);right:4.5%;font-size:13px}}
 
+/* Keep the existing directory recognizable when the six markers recede. */
+@media(max-width:780px){
+ body.in-orbit .interface .bottom-controls .directory{
+   border-color:#b0ddffac;background-color:#06182de6;min-width:92px
+ }
+ body.in-orbit .interface .bottom-controls .directory i{color:var(--gilt)}
+ body .book [data-zoom-view] header button{min-width:44px;min-height:44px}
+ body .book .raw-read button{font-size:clamp(12px,3.24vw,15px);min-height:48px}
+ body .book .np-sheet>div{margin-inline:-4.25vw}
+ body .book .np-sheet table{font-size:clamp(11.5px,3.1vw,15px)}
+ body .book .np-sheet tr>:first-child{width:9.6vw}
+ body .book .np-sheet button[data-reading]{min-height:46px}
+ body .book .np-times button{font-size:12px}
+ body .book .np-times button:focus-visible{outline-offset:-2px!important}
+}
 /* The gallery owns the title and its leader. The five revolving works
    share one compact caption; the central star opens the full atlas. */
 .in-orbit .project-open,.in-orbit .project-hit-area,.in-orbit .object-label,.in-orbit .depth-type{display:none!important}
@@ -449,6 +464,37 @@ body .floe-map{
 .audience{display:flex;gap:12px 24px;flex-wrap:wrap;padding:16px 0}.essay .audience a{color:#eed5a7;font-size:15px;padding:12px 0}.np-choices button:hover{border-color:#b5e5e9}.np-demo p{font-size:clamp(15px,1.35vw,19px);line-height:1.75;color:#c4d5e4;margin:0}
 
 .book .star-case .star-data{margin:clamp(44px,6vw,90px) auto 28px}
+.book .essay .keep-count{white-space:nowrap}
+.book .contents .choices-list .work-hint{display:block;color:#b5cce0;font:400 clamp(13px,1vw,15px)/1.5 system-ui;letter-spacing:0;margin-top:.25em}
+.book .contents .choices-list button{padding-block:7px;line-height:1.2}
+.book .essay .spread-top p,.book .essay .overture header p,.book .np-site .lab-heading p,.book .channel .scope,.book .pipi-collection p{text-wrap:pretty}
+.book .materials .appendix section>small{color:#ffda9d;display:block;margin-bottom:10px}
+.book .lab-picks output small{font-size:13px;display:block;line-height:1.6;color:#b5cce0}
+.book .np-site [data-lab] footer{flex-wrap:wrap;row-gap:10px}
+.book .np-site [data-lab] footer p{flex:1 1 55%}
+.book .channel .annual-growth{border-block:var(--rule);margin:0 0 22px;padding:18px 0;display:flex;align-items:center;gap:4px 1.3em;flex-wrap:wrap;color:#d6e6f3}
+.book .channel .annual-growth strong{font:400 clamp(32px,3.4vw,54px)/1.32 system-ui;color:#ffdaa3;white-space:nowrap}
+.book .channel .catalogue-totals{grid-template-columns:1fr 1.4fr 1fr;gap:8px;border-top:0;padding:12px 0 18px}
+.book .catalogue-totals div:first-child strong{color:#caecff}
+.book .projection-pair figcaption a{display:flex;width:fit-content;align-items:center;min-height:44px;padding:0;font-size:15px}
+.book .star-case .collection-uses{display:block}
+.book .star-case .star-data{margin:0 auto 24px;padding:24px 0}
+.book .star-case .work-examples{max-width:46em;margin:0 auto}
+.book .star-case .work-examples .use-tabs{max-width:31em;margin:6px 0 18px}
+.book .star-case .work-examples .use-pages{min-height:0;line-height:1.8}
+.book .star-case .pipi-collection{max-width:46em;margin:32px auto 12px;border-top:var(--rule);padding-top:24px}
+.book .star-case .pipi-collection h4{color:#ffdaa3;margin:0 0 10px;font-size:1.12em;font-weight:500}
+.book .star-case .pipi-collection p{font-size:clamp(15px,1.17vw,17px)}
+.book .pipi-collection span{white-space:nowrap}
+@media(max-width:760px){
+ .book .contents .choices-list button em{display:none}
+ .book .star-data .collection-title small{font-size:12px;white-space:nowrap}
+ .book .star-case .collection-title h3{font-size:21px}
+ .book .channel .catalogue-totals strong{font-size:clamp(20px,5.65vw,30px)}
+ .book .channel .catalogue-totals span{font-size:13px;letter-spacing:0}
+ .book .channel .annual-growth{padding:14px 0;font-size:15px}
+ .book .np-site [data-lab] footer p{flex:auto}
+}
 .book .star-data .collection-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:20px}
 .book .star-data .collection-title h3{margin:0;font-size:clamp(24px,2.8vw,42px);line-height:1.25}
 .collection-title small,.book #browse summary small{font:400 13px/1.5 var(--mono);color:#a1bcd3}

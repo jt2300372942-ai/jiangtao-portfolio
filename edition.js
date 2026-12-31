@@ -8,7 +8,7 @@ export function paintReadings(panel, data, metric, conc, time, select) {
   const row=values[conc]; fullTable(panel,data,metric,conc,time)
   if(raw.dataset.row!==key+'-'+conc){
     raw.dataset.row=key+'-'+conc
-    raw.innerHTML=`<header><span>原表摘录 · ${name} / ${data.c[conc]}</span><span>变化率 %</span></header>
+    raw.innerHTML=`<header><span>原表摘录 · ${name} / ${data.c[conc]}</span><span>相对使用前 / %</span></header>
     <div role="group" aria-label="原表读数">${row.map((v,i)=>`<button type="button" ${v===null?'disabled':''} aria-label="${data.t[i]}，${v===null?'无报告值':v.toFixed(2)+'%'}"><small>${queryTimes[i]}</small><b>${v===null?'':v.toFixed(2)}</b></button>`).join('')}</div>`
     raw.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>select(j))
     if(!noMotion.matches) panel.querySelectorAll('.read-chart path[stroke]').forEach(p=>{
@@ -34,22 +34,23 @@ export function channelReport(el) {
   }
   const examples=[
     ['work-1','反胶束','拍下油和水混合的过程，让客户直接看到外观变化。'],
-    ['barrier','神经酰胺第一集','把屏障、来源和换季泛红分开讲，每集只回答一个问题。'],
+    ['barrier','神经酰胺第一集','屏障、来源、换季泛红，我们把这些问题分成几集讲。'],
     ['work-31','陶俑 · 修护','让同一个角色走进不同场景，分别讲修护和防晒。']
   ]
   let month='', order='play'
-  el.innerHTML=`<div class="report-stats">
-    <div><strong>约 70%</strong><span>一年内粉丝增长</span></div>
-    <div><strong>${rows.length}</strong><span>目录作品 / 条</span></div>
+  el.innerHTML=`<p class="annual-growth">我参与运营的一年里，账号粉丝数增长了 <strong>约 70%</strong></p>
+  <small>公司视频目录　/　截至 2026.12.27</small>
+  <div class="report-stats catalogue-totals">
+    <div><strong>${rows.length}</strong><span>作品 / 条</span></div>
     <div><strong>约 ${(sum('play')/10000).toFixed(2)} 万</strong><span>累计播放 / 次</span></div>
-    <div><strong>${fmt(sum('share'))}</strong><span>分享 / 次</span></div>
+    <div><strong>${fmt(sum('share'))}</strong><span>累计分享 / 次</span></div>
   </div>
-  <p class="scope">粉丝增幅对应我参与运营的一年。作品目录截至 2026.12.27，最早发布于 ${start.replaceAll('-','.') }。最高播放显示为 1.0 万，合计为近似值。</p>
+  <p class="scope">目录最早一条发布于 ${start.replaceAll('-','.') }。单条最高播放显示为 1.0 万，累计播放为近似值。</p>
   <div class="channel-features">${examples.map(([k,title,text])=>{
     const r=get(k)
     return `<a href="${href(r)}"><img src="film-media/${k}-cover.png" alt="${r.title}封面"><div><small>${r.date.replaceAll('-','.')}　↗</small><h3>${title}</h3><p>${text}</p><span>${plays(r)} 播放　·　${fmt(r.share)} 分享</span></div></a>`
   }).join('')}</div>
-  <section class="credits"><h3>从分镜到发布</h3><p>2026 年第三季度，我参与了神经酰胺第四集的脚本和插画分镜。同期制作并发布的 8 条视频号内容里，有 5 条 AI 动画、2 条活动回顾和 1 条彩蛋。</p></section>
+  <section class="credits"><h3>我参与的第四集</h3><p>神经酰胺系列的第四集，我参与了脚本和插画分镜。那一季（2026 年第三季度），团队共发布 8 条视频，含 5 条 AI 动画、2 条活动回顾和 1 条彩蛋。</p></section>
   <section data-part="months" class="month-view"><small>05.1　/　发布节奏</small>
   <h3>每个月，我们发了什么？</h3>
   <p>点月份看当月作品，或按播放和分享排序。每条作品都能打开微信观看码。</p>
